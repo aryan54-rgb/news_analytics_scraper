@@ -1,0 +1,34 @@
+# Scraped article text is not ours to redistribute. The corpus is reproducible
+# from the scrapers, so the code is versioned here and the data is not --
+# see "Getting the data" in README.md.
+data/
+logs/
+
+# Saved HTML from probing publishers. Useful locally for offline re-parsing,
+# but it is publisher markup and it is bulky.
+debug/
+
+# Bookkeeping from the folder reorganisation, not part of the project.
+MOVE_MANIFEST.txt
+
+# Working notes kept locally: an old task prompt that refers to a directory
+# layout this repo no longer has, and a screenshot of the private Drive folder.
+# Neither documents anything a teammate needs -- README.md does that.
+docs/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
