@@ -10,6 +10,24 @@ pandas              # merge_sources.py only
 # Tests.
 pytest
 
+# translate_corpus.py only, and only for the backend you pick. Both imports are
+# inside the function, so every other stage runs with none of this installed.
+# No API key and no paid service is involved either way.
+#
+#   deep-translator          --backend deep (the default). Small, no download.
+#   transformers             --backend nllb, with:
+#   torch                      pip install torch --index-url \
+#   sentencepiece                https://download.pytorch.org/whl/cpu
+#
+# On Windows, torch's filenames overrun MAX_PATH under a Microsoft-Store Python
+# (site-packages sits ~130 chars deep) and the install fails half-written. Use a
+# venv at a short path -- `python -m venv .venv` inside this directory works --
+# or enable Win32 long paths.
+# deep-translator
+# transformers
+# torch
+# sentencepiece
+
 # Optional. toi_kumbh_scraper_v2.py imports it inside try/except and falls back
 # to its own selectors, so the scraper runs without it -- body extraction is
 # just better with it.

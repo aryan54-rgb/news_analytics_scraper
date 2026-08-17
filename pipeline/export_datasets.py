@@ -41,12 +41,22 @@ from paths import CORPUS, DATASETS  # noqa: E402
 csv.field_size_limit(10 ** 9)
 
 # Reading order, widest-use first. Every corpus column appears exactly once.
+#
+# headline_en sits before headline, not after: 80% of the corpus is Marathi, so
+# for most readers the English is the one they scan and the Devanagari is the
+# one they check against. Both columns are absent unless translate_corpus.py
+# has run, which is why they are tolerated as missing below.
 READING_ORDER = [
-    "source", "published_iso", "relevance", "headline", "subheadline",
+    "source", "published_iso", "relevance", "headline_en", "headline",
+    "subheadline_en", "subheadline",
     "author", "url", "matched_keywords", "names_event", "event_terms",
     "is_kumbh_related", "body_chars", "story_id", "content_id", "dup_group",
     "published", "body",
 ]
+
+# Columns the corpus only has after an optional stage has run. Absent is fine;
+# present-but-unplaced is not, which is what the check below distinguishes.
+OPTIONAL = {"headline_en", "subheadline_en"}
 
 README = """data/datasets — Nashik Kumbh Mela 2027 news corpus
 ==================================================
@@ -74,7 +84,13 @@ columns
   source            publisher slug, same as the filename
   published_iso     publication time, ISO-8601 -- the readable one
   relevance         see above
-  headline          .
+  headline_en       machine translation of the headline. 80% of this corpus is
+                    Marathi; this column exists so it can be scanned. It is
+                    Claude output, not the publisher's words -- check anything
+                    you intend to quote against `headline` beside it. Rows that
+                    were English already are copied across unchanged.
+  headline          as published
+  subheadline_en    machine translation of the standfirst, same caveat
   subheadline       standfirst, where the publisher has one
   author            byline, often blank on wire copy
   url               canonical article URL
@@ -114,12 +130,15 @@ def main():
         rows = list(reader)
 
     missing = [c for c in columns if c not in READING_ORDER]
-    unknown = [c for c in READING_ORDER if c not in columns]
+    unknown = [c for c in READING_ORDER if c not in columns and c not in OPTIONAL]
     if missing or unknown:
         raise SystemExit(
             f"READING_ORDER is out of step with the corpus: "
             f"not placed={missing} not in corpus={unknown}"
         )
+    # DictWriter would raise on a fieldname no row has; drop the optional
+    # columns from the header when the translate stage has not run.
+    order = [c for c in READING_ORDER if c in columns]
 
     if not args.keep_junk:
         before = len(rows)
@@ -143,7 +162,7 @@ def main():
         )
         path = out_dir / f"kumbh_{source}.csv"
         with open(path, "w", newline="", encoding="utf-8-sig") as fh:
-            w = csv.DictWriter(fh, fieldnames=READING_ORDER, extrasaction="ignore")
+            w = csv.DictWriter(fh, fieldnames=order, extrasaction="ignore")
             w.writeheader()
             w.writerows(records)
         tiers = collections.Counter(r["relevance"] for r in records)

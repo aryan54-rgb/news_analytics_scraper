@@ -62,14 +62,20 @@ EXTRA_SOURCE_CSVS = ("kumbh_pudhari.csv",)
 
 # The workbook's column order, which is not the corpus's. "" is the blank
 # column described above; it is written empty and kept for stable references.
+#
+# The two _en columns are appended rather than placed next to the Marathi they
+# translate, for the same reason column H is still here: anyone with a saved
+# filter or a column-letter formula keeps it. They are blank until
+# translate_corpus.py has run, and load_rows uses .get so that costs nothing.
 XLSX_COLS = [
     "headline", "url", "published", "author", "subheadline", "story_id",
     "content_id", "", "is_kumbh_related", "relevance", "published_iso",
     "body", "body_chars", "matched_keywords", "dup_group",
+    "headline_en", "subheadline_en",
 ]
 
 # Measured off the workbook as it stood, so the regenerated file opens the same.
-COL_WIDTHS = [62, 46, 15, 18, 52, 22, 22, 3, 9, 11, 12, 70, 10, 30, 10]
+COL_WIDTHS = [62, 46, 15, 18, 52, 22, 22, 3, 9, 11, 12, 70, 10, 30, 10, 62, 52]
 
 SUMMARY_TIERS = ("core", "impact", "precedent", "weak", "junk")
 SUMMARY_WIDTHS = [16, 11, 11, 11, 11, 11, 11]

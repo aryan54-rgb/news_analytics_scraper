@@ -61,7 +61,8 @@ my_scrper/
 │
 ├── scrapers/             collection — one publisher, or family, each
 │   ├── lokmat_kumbh_scraper.py    Lokmat, via topic pages
-│   ├── toi_kumbh_scraper_v2.py    Times of India, via topics + Google News
+│   ├── timesofindia_kumbh_scraper.py  Times of India, via the static sitemaps
+│   ├── toi_kumbh_scraper_v2.py    superseded TOI, via topics + Google News
 │   ├── toi_kumbh_scraper.py       superseded v1, kept for its /archivelist/ notes
 │   ├── wp_deep.py                 any WordPress outlet, via the REST API
 │   ├── probe_sources.py           find out how a new publisher can be reached
@@ -71,6 +72,7 @@ my_scrper/
 ├── pipeline/             everything after collection
 │   ├── build_corpus.py            fold all scraper state into one corpus
 │   ├── relabel_corpus.py          recompute labels under the unified rules
+│   ├── translate_corpus.py        optional: English headline columns
 │   ├── export_datasets.py         split into per-publisher published CSVs
 │   ├── make_xlsx.py               same data as one browsable workbook
 │   ├── repair_encoding.py         undo latin-1/UTF-8 mojibake in a state file
@@ -107,10 +109,18 @@ scrapers/*  ──►  data/state/*.sqlite  ──►  build_corpus.py  ──�
                    (per-scraper                                           │
                     convenience dump)                        kumbh_corpus_relabeled.csv
                                                                           │
+                                                    translate_corpus.py ──┤  (optional)
+                                                                          │
+                                                  kumbh_corpus_translated.csv
+                                                                          │
                                                    export_datasets.py ────┴──── make_xlsx.py
                                                             │                        │
                                                    data/datasets/*.csv    kumbh_articles.xlsx
 ```
+
+`translate_corpus.py` is optional and off the default path. Skip it and every
+later stage runs exactly as before, minus two columns — pass
+`--in kumbh_corpus_translated.csv` to the last two stages when you do run it.
 
 `build_corpus.py` reads the **sqlite state**, not the raw CSVs: a CSV is only
 written when a run finishes, so a killed or still-running scraper leaves a stale
@@ -125,25 +135,27 @@ Devanagari opens correctly in Excel and Google Sheets. Rows newest first.
 
 | Dataset | Rows | Core | Impact | Precedent | Weak | Years | Avg body | Size |
 |---|---:|---:|---:|---:|---:|---|---:|---:|
-| `kumbh_loksatta.csv` | 3,596 | 1,904 | 963 | 278 | 451 | 2022–2026 | 2,772 | 29.9 MB |
-| `kumbh_timesofindia.csv` | 1,498 | 444 | 848 | — | 206 | 2025–2026 | 2,187 | 4.1 MB |
-| `kumbh_deshdoot.csv` | 513 | 393 | 79 | 11 | 30 | 2022–2026 | 2,546 | 4.2 MB |
-| `kumbh_mymahanagar.csv` | 338 | 228 | 35 | 39 | 36 | 2022–2026 | 2,970 | 3.2 MB |
-| `kumbh_saamana.csv` | 338 | 212 | 53 | 33 | 40 | 2025–2026 | 2,247 | 2.5 MB |
-| `kumbh_mahaenews.csv` | 237 | 189 | 14 | 29 | 5 | 2022–2026 | 2,509 | 1.9 MB |
+| `kumbh_timesofindia.csv` | 6,890 | 1,596 | 3,257 | 1,817 | 220 | 2015–2026 | 2,164 | 20.1 MB |
+| `kumbh_loksatta.csv` | 3,600 | 1,908 | 963 | 278 | 451 | 2022–2026 | 2,772 | 30.9 MB |
+| `kumbh_lokmat.csv` | 946 | 208 | 296 | 318 | 124 | 2022–2026 | 1,973 | 6.6 MB |
+| `kumbh_deshdoot.csv` | 513 | 393 | 79 | 11 | 30 | 2022–2026 | 2,547 | 4.5 MB |
+| `kumbh_mymahanagar.csv` | 338 | 228 | 35 | 39 | 36 | 2022–2026 | 2,970 | 3.3 MB |
+| `kumbh_saamana.csv` | 338 | 212 | 53 | 33 | 40 | 2025–2026 | 2,248 | 2.7 MB |
+| `kumbh_mahaenews.csv` | 237 | 189 | 14 | 29 | 5 | 2022–2026 | 2,509 | 2.1 MB |
 | `kumbh_navarashtra.csv` | 1 | — | 1 | — | — | 2026 | 1,906 | <0.1 MB |
-| **Total** | **6,521** | **3,370** | **1,993** | **390** | **768** | 2022–2026 | 2,593 | 45.9 MB |
+| **Total** | **12,863** | **4,734** | **4,698** | **2,525** | **906** | 2015–2026 | 2,365 | 70.3 MB |
 
-`kumbh_articles.xlsx` (11.8 MB) is the same 6,521 rows as one workbook — a
+`kumbh_articles.xlsx` (19.8 MB) is the same 12,863 rows as one workbook — a
 Summary sheet of per-source tier counts, then one sheet per publisher. It is the
 browsable view; the CSVs are the machine-readable one.
 
-**Analysis set = `core` + `impact`** (5,363 rows). `weak` and `precedent` are
+**Analysis set = `core` + `impact`** (9,432 rows). `weak` and `precedent` are
 kept deliberately but are not Nashik-2027 coverage — see the labels below.
 
-> **Lokmat is not in these files yet.** It was collected after this corpus was
-> last built. Re-run `build_corpus.py` → `relabel_corpus.py` → `export_datasets.py`
-> to fold in its 962 articles.
+**2015 is in here now.** 673 Times of India rows cover the *previous* Nashik
+Simhastha, peaking in July–September 2015 when it actually ran. It is the only
+direct precedent for 2027 at the same site, and it is why `precedent` is now the
+third-largest bucket rather than a rounding error.
 
 ### Why navarashtra has one row
 
@@ -201,7 +213,9 @@ does not push everything off screen.
 | `source` | publisher slug, same as the filename |
 | `published_iso` | publication time, ISO-8601 — the readable one |
 | `relevance` | see above |
-| `headline` | |
+| `headline_en` | machine translation — only after `translate_corpus.py` has run |
+| `headline` | as published |
+| `subheadline_en` | machine translation, same caveat |
 | `subheadline` | standfirst, where the publisher has one |
 | `author` | byline, often blank on wire copy |
 | `url` | canonical article URL |
@@ -220,6 +234,72 @@ across publishers, and `dup_group` lets you collapse it or study it.
 
 ---
 
+## Reading the corpus if you don't read Marathi
+
+46% of this corpus is Marathi — 5,971 of the 12,863 published rows. It was 80%
+before the Times of India sitemap collection; that source is English throughout
+and is now the largest single publisher, so more than half the corpus reads
+directly. What remains is less of a wall than it looks.
+
+**Every quantitative question already works, untranslated.** `source`,
+`published_iso`, `relevance`, `is_kumbh_related`, `body_chars`, `names_event`
+and `dup_group` are all language-neutral, and `matched_keywords` / `event_terms`
+carry English terms (`kumbh mela`, `simhastha`, `sadhugram`, `nashik`) even on
+Marathi rows — so you can see *why* a row was kept without reading it. Coverage
+over time, publisher mix, tier distribution, precedent-vs-core: none of it needs
+a translation. `timesofindia` is English throughout if you want readable bodies.
+
+**What is blocked is scanning** — picking which stories to open. That is what
+`translate_corpus.py` fixes. **No API key, no paid service**; pick one of two
+free backends.
+
+```bash
+pip install deep-translator                    # default backend
+
+python pipeline/translate_corpus.py --dry-run  # time the job first
+python pipeline/translate_corpus.py --limit 40 # eyeball the output
+python pipeline/translate_corpus.py            # the bulk, ~5 h
+python pipeline/export_datasets.py --in kumbh_corpus_translated.csv
+python pipeline/make_xlsx.py       --in kumbh_corpus_translated.csv
+```
+
+It adds `headline_en` and `subheadline_en` and leaves the Marathi untouched.
+11,916 distinct strings, ~1.96M characters. Junk rows are skipped by default
+because `export_datasets.py` drops them anyway.
+
+| Backend | What it is | Measured here |
+|---|---|---|
+| `deep` (default) | deep-translator → Google's free web endpoint | **best quality**, 0.65 strings/s ≈ **5.1 h**, ~0.8% transient failures |
+| `nllb` | `facebook/nllb-200-distilled-600M` run locally | offline and reproducible, 0.4 pieces/s ≈ 13.1 h (`--beams 1` ≈ 5.8 h) |
+
+`nllb` needs `transformers torch sentencepiece` and a one-time ~2.4 GB model
+download, after which it never touches the network. On Windows install torch
+into a venv at a short path — `python -m venv .venv` — or it overruns MAX_PATH
+and fails half-written.
+
+**The two share one cache**, which is the useful part: run `deep` for the bulk,
+then `--backend nllb` to fill whatever `deep` refused. The second run only sees
+the misses.
+
+Four things to know about the result:
+
+- **Bodies stay Marathi.** This makes the corpus *navigable*, not readable. The
+  bodies are 15.5M characters, about eight times the work, and were left out
+  deliberately.
+- **Neither backend is a frontier model, and it shows.** On the same 24
+  headlines NLLB read कांदा (onion) as "Peanut", ऊस गाळप (sugarcane crushing) as
+  "wheat flour season", and पालकमंत्री (Guardian Minister) as "Minister of
+  Paternity". deep-translator got all three right and is still not error-free.
+  Use these columns to decide what to open; **never quote from them** — check
+  the `headline` column sitting right beside it.
+- **Translation does not change relevance.** A junk row in English is still
+  junk. `relevance in ("core","impact")` still does the filtering.
+- **Rerunning is cheap.** Every string is cached by SHA-256 in
+  `data/state/translation.sqlite`, and the run commits as it goes, so Ctrl-C
+  costs at most one batch.
+
+---
+
 ## Scraper state — `data/state/`
 
 The source of truth. Resume-safe: re-running a scraper skips everything in
@@ -229,12 +309,46 @@ The source of truth. Resume-safe: re-running a scraper skips everything in
 |---|---:|---:|---|---:|
 | `kumbh_wp.sqlite` | 5,488 | 14,210 | loksatta, mymahanagar, saamana, mahaenews, navarashtra | 56.9 MB |
 | `toi_state.sqlite` | 1,567 | 2,373 | timesofindia | 7.7 MB |
+| `timesofindia_state.sqlite` | 6,366 | 8,553 | timesofindia | 29.8 MB |
 | `lokmat_state.sqlite` | 962 | 4,044 | lokmat | 8.9 MB |
 | `multi_state.sqlite` | 706 | 992 | deshdoot | 6.9 MB |
 
 "URLs visited" exceeds "articles" because listing pages carry site-wide trending
 rails alongside their real results; those are fetched once, rejected, and never
 paid for again.
+
+### Two Times of India scrapers
+
+`toi_state.sqlite` was produced by `toi_kumbh_scraper_v2.py`, which came from
+outside this project. `timesofindia_kumbh_scraper.py` replaces it and was written
+against a fresh probe of the site; both write `source = timesofindia`, and
+`build_corpus.py` dedupes on URL with the newer file listed first, so the two
+merge into one publisher rather than double-counting.
+
+Keep the old state file. Its 1,567 rows are real coverage, and re-collecting them
+costs a day. What the replacement changes for anything collected from now on:
+
+| | v2 (inherited) | this one |
+|---|---|---|
+| deep history | Google News RSS, now serving opaque `CBMi…` links | static sitemaps, 582 city shards back to 2000 |
+| earliest practical reach | ~2023 | 2014, so the **2015 Nashik Simhastha** is in range |
+| topic seeds | 11, of which 5 are the trending rail, not a topic | 5 verified, re-checked at run time |
+| SEO rail in body | kept — `Also Check: Gold Rate in Nashik │ …` | stripped |
+| body selector | `div._s30J`, a hashed CSS-module name | `div[data-articlebody]` |
+| date filtering | after fetching the article | off `<lastmod>`, before fetching |
+
+The two "kept" rows above describe data already in the corpus. The 2015 gap is
+the one worth acting on — it is the last time Nashik hosted this event.
+
+**Collected so far** (`--mode sitemap --slug-only`, 2015 and 2023-01 onward):
+6,366 articles, 8,553 URLs examined, zero fetch failures. By year — 2015: 700,
+2023: 942, 2024: 1,673, 2025: 2,333, 2026: 718. Of the inherited scraper's
+1,567 rows, 746 were re-collected and the newer copy won the URL dedupe.
+
+Two windows are still uncollected, both cheap to add later because the state
+file is resume-safe: **2016–2022** (`--start 2016-01-01 --end 2022-12-31`), and
+the tier-2 impact rows that `--slug-only` skips by construction — drop that flag
+to sweep the whole Nashik city desk, at roughly six times the fetches.
 
 ---
 
@@ -245,10 +359,11 @@ for debugging a single collector.
 
 | File | Rows | Publishers | Years | Notes |
 |---|---:|---|---|---|
+| `kumbh_timesofindia_raw.csv` | 6,366 | timesofindia | 2015, 2023–2026 | from `timesofindia_kumbh_scraper.py` |
 | `kumbh_wp.csv` | 5,488 | the 5 WordPress outlets | 2022–2026 | from `run_outlets.sh` |
 | `kumbh_pudhari.csv` | 1,996 | pudhari | 2021–2026 | **no body text** — headlines/metadata only, from the older `voice/scrape` collector. `make_xlsx.py` reads it from here |
-| `toi_kumbh.csv` | 1,567 | timesofindia | 2025–2026 | |
-| `kumbh_lokmat_raw.csv` | 962 | lokmat | 2022–2026 | 538 tier 1, 424 tier 2; not yet in the corpus |
+| `toi_kumbh.csv` | 1,567 | timesofindia | 2025–2026 | the inherited collector; superseded, kept |
+| `kumbh_lokmat_raw.csv` | 962 | lokmat | 2022–2026 | 538 tier 1, 424 tier 2 |
 | `multi_news.csv` | 706 | deshdoot | 2022–2026 | |
 
 ---
@@ -257,12 +372,14 @@ for debugging a single collector.
 
 | File | Rows | Contents |
 |---|---:|---|
-| `kumbh_corpus.csv` | 7,761 | raw merge of all state files, tier labels as each scraper wrote them |
-| `kumbh_corpus_relabeled.csv` | 6,521 | after the unified relabel; adds `relevance` and `dup_group` |
+| `kumbh_corpus.csv` | 14,343 | raw merge of all state files, tier labels as each scraper wrote them |
+| `kumbh_corpus_relabeled.csv` | 14,343 | after the unified relabel; adds `relevance` and `dup_group` |
+| `kumbh_corpus_translated.csv` | 14,343 | after the optional translate stage; adds `headline_en` and `subheadline_en` |
 
-The drop from 7,761 to 6,521 is the unified classifier vetoing rows the
-individual scrapers had accepted under drifted rule sets — the reason
-`relabel_corpus.py` exists and prints a crosstab.
+The relabel keeps every row and changes 1,627 labels. The 1,480 it marks `junk`
+are what `export_datasets.py` drops on the way to `data/datasets/`, which is why
+the published total is 12,863 — nothing is deleted, only withheld from the
+published cut.
 
 ---
 
@@ -270,8 +387,8 @@ individual scrapers had accepted under drifted rule sets — the reason
 
 | Publisher | Language | Seam | Depth |
 |---|---|---|---|
-| Loksatta | Marathi | WordPress REST | 2022–2026, deepest source |
-| Times of India | English | topic pages + Google News RSS windows | 2025–2026 |
+| Times of India | English | static category sitemaps, `/staticsitemap/toi/category/…` | 2015 + 2023–2026, largest source |
+| Loksatta | Marathi | WordPress REST | 2022–2026, deepest Marathi source |
 | Lokmat | Marathi | topic pages, `/topics/<slug>/page/N/` | 2022–2026 |
 | Deshdoot | Marathi | WordPress REST, true topic tags | 2022–2026 |
 | MyMahanagar | Marathi | WordPress REST | 2022–2026 |
@@ -280,9 +397,12 @@ individual scrapers had accepted under drifted rule sets — the reason
 | Pudhari | Marathi | `voice/scrape` (Selenium search) | metadata only |
 | Navarashtra | Marathi | WordPress REST — **broken filters** | 1 row |
 
-Coverage is thin before 2025 for the English and newer sources, and heaviest
-across 2025–2026: Prayagraj Mahakumbh 2025 drove national coverage while Nashik
-2027 planning ramped up locally.
+Coverage is heaviest across 2025–2026: Prayagraj Mahakumbh 2025 drove national
+coverage while Nashik 2027 planning ramped up locally. The Marathi sources start
+in 2022 and cannot currently go earlier — WordPress REST reaches as far back as
+the CMS was migrated, no further. Times of India is the exception and the only
+source with 2015, the previous Nashik Simhastha; **2016–2022 is a gap for every
+publisher**, and only Times of India has a seam that could fill it.
 
 ---
 

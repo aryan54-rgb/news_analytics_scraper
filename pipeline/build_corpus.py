@@ -33,7 +33,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from paths import CORPUS, STATE  # noqa: E402
 
 # (state file, table) for every scraper that has run.
+#
+# Order matters: rows are deduped on url, first file wins. timesofindia_state
+# comes before toi_state on purpose -- both collect `timesofindia` and their
+# URLs overlap, but the newer scraper strips the "Also Check: Gold Rate in
+# Nashik..." SEO rail and cannot emit latin-1 mojibake, so where the two hold
+# the same story its copy is the better one.
 SOURCES = [
+    (STATE / "timesofindia_state.sqlite", "articles"),
     (STATE / "toi_state.sqlite", "articles"),
     (STATE / "lokmat_state.sqlite", "articles"),
     (STATE / "multi_state.sqlite", "articles"),

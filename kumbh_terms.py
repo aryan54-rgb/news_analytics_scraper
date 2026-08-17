@@ -69,9 +69,18 @@ CORE_KW = [
 EVENT_KW = [
     "कुंभमेळ", "सिंहस्थ", "महाकुंभ", "कुंभ मेळ", "साधुग्राम", "पर्वणी",
     "शाहीस्नान", "अमृत स्नान", "आखाड्या",
-    "kumbh mela", "kumbhmela", "mahakumbh", "simhastha", "sinhastha",
+    "kumbh mela", "kumbhmela", "mahakumbh", "maha kumbh",
+    "simhastha", "sinhastha",
     "sadhugram", "shahi snan", "amrit snan",
 ]
+# "maha kumbh" spaced, alongside the closed-up "mahakumbh": English desks write
+# it spaced far more often. Without it a Prayagraj story scored tier 1 off bare
+# "kumbh" in CORE_KW but found no EVENT_KW hit, so relevance() fell through its
+# no-geo branch to "junk" -- 1,726 rows were is_kumbh_related=1 and junk at once,
+# and export_datasets.py drops junk. Adding it moved 794 rows to precedent and
+# 114 to core, and moved nothing in the wrong direction.
+# The "maha" qualifier is what makes this safe where bare "kumbh" is not: it
+# never means the zodiac sign.
 
 # Nashik-area anchors. Union; 'saptashrungi' was TOI-only, 'तपोवन' wp-only.
 # These decide the core/junk boundary, so gaps here silently dump real Nashik
