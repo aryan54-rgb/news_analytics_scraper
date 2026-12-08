@@ -6,7 +6,16 @@ its site actually exposes — WordPress REST, topic pages, Google News — and e
 article is labelled by one shared classifier so relevance means the same thing
 across sources.
 
-All counts below are measured from the files as they stand, not estimated.
+Latest local export (17 October 2026): **84,521 usable articles across 169
+publishers**. `data/datasets/` contains the per-publisher CSVs and a workbook
+with the same article rows, including Pudhari. The merged
+`data/corpus/kumbh_corpus_translated.csv` retains all 91,025 source records and
+adds English bodies, model provenance and translation quality/status fields.
+Original text is retained. Source changes and unresolved headlines are flagged;
+`COMPLETED` is a processing status, not a language-quality guarantee. Consult
+`HANDOVER.md` and the dataset README for the current validation results.
+
+The detailed counts and translation examples below describe an older snapshot.
 
 ---
 

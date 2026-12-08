@@ -1,0 +1,67 @@
+NAME,TYPE,TIER,THEMES,SUBMITTED BY,STATUS,SUBMITTED,NOTES,ACTIONS
+Wiley Online Library,source_type.web_scrape,2,Policy & Planning,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Khaleej Times,source_type.web_scrape,2,Rituals & Ceremonies,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Gulf News,source_type.web_scrape,2,Shahi Snan Akhada Activity Rituals & Ceremonies,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Kumbh Spiritual,source_type.gnews_query,2,Akhada Activity,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Kumbh Environment,source_type.gnews_query,2,River Health,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Kumbh Crowd Safety,source_type.gnews_query,2,Crowd Management Policing & Security,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Kumbh Health,source_type.gnews_query,2,Medical Response,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Kumbh Technology,source_type.gnews_query,2,Apps & Platforms AI & Analytics Sensors & Drones,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Kumbh Infrastructure,source_type.gnews_query,2,Roads & Bridges Power & Lighting Connectivity & Network,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Nashik Kumbh 2015,source_type.gnews_query,2,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+BBC News - India,source_type.rss,2,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Aaj Tak,source_type.web_scrape,3,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+The Better India,source_type.web_scrape,3,Community Kitchens Rituals & Ceremonies,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Nashik Simhastha (Marathi),source_type.gnews_query,3,Crowd Management Incident Response Policing & Security +4 more,Atharva Jagdish Gangurde,Approved,1mo ago,—,Edit Deactivate
+Kumbh drone / crowd AI,source_type.gnews_query,3,Sensors & Drones AI & Analytics Crowd Management,Atharva Jagdish Gangurde,Approved,1mo ago,—,Edit Deactivate
+Kumbh fake news,source_type.gnews_query,3,Rumors & Misinformation,Atharva Jagdish Gangurde,Approved,1mo ago,—,Edit Deactivate
+Deshdoot (Nashik local daily),source_type.web_scrape,3,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Atharva Jagdish Gangurde,Approved,1mo ago,—,Edit Deactivate
+Nashik Kumbh Mela,source_type.web_scrape,2,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Shubhankan Sharma,Approved,2 days ago,—,Edit Deactivate
+The Nashik Index X account,source_type.x_account,4,Roads & Bridges Ghats & River Works Sanitation Infrastructure +3 more,Aryan Santosh Suryawanshi,Approved,1mo ago,—,Edit Deactivate
+Nashik Trimbakeshwar Kumbh Me…,source_type.x_account,4,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Aryan Santosh Suryawanshi,Approved,1mo ago,—,Edit Deactivate
+Reuters,source_type.web_scrape,2,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Maharashtra Govt - 2015 Kumbh…,source_type.web_scrape,1,Shahi Snan Akhada Activity Rituals & Ceremonies +3 more,Disha Khobragade,Approved,2mo ago,—,Edit Deactivate
+Whispers in the Corridors,source_type.web_scrape,3,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Disha Khobragade,Approved,2mo ago,—,Edit Deactivate
+eTender Portal,source_type.govt_portal,1,Roads & Bridges Drinking Water Supply Lost & Found +3 more,Disha Khobragade,Approved,2mo ago,—,Edit Deactivate
+Government of Uttar Pradesh,source_type.govt_portal,1,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Disha Khobragade,Approved,2mo ago,—,Edit Deactivate
+Divisional Commissioner Offic…,source_type.govt_portal,1,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Disha Khobragade,Approved,2mo ago,—,Edit Deactivate
+The Times of India – Nashik,source_type.web_scrape,2,Akhada Activity Policy & Planning Crowd Management +1 more,Darshan Dnyaneshwar Sonawane,Approved,1mo ago,—,Edit Deactivate
+Godavari river cleaning,source_type.gnews_query,3,Ghats & River Works River Health Waste Management,Atharva Jagdish Gangurde,Approved,1mo ago,—,Edit Deactivate
+Pudhari – Nashik,source_type.web_scrape,3,Sanitation Infrastructure Drinking Water Supply River Health +4 more,Mrunal A Patil,Approved,1mo ago,—,Edit Deactivate
+Lokmat – Kumbh Mela Topic Page,source_type.rss,2,Crowd Management Incident Response Policing & Security +23 more,Bhushan Pravin Jadhav,Approved,1mo ago,—,Edit Deactivate
+NDTV,source_type.web_scrape,2,Budget & Spending Policy & Planning Community Kitchens +6 more,Darshan Dnyaneshwar Sonawane,Approved,1mo ago,—,Edit Deactivate
+BBC News,source_type.web_scrape,2,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+New Age,source_type.web_scrape,2,Crowd Management Incident Response Policing & Security +1 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+The Wire,source_type.web_scrape,2,Policy & Planning Crowd Management,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Deccan Herald,source_type.web_scrape,2,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Mid-Day,source_type.web_scrape,2,Roads & Bridges Ghats & River Works Sanitation Infrastructure +8 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+NDTV,source_type.web_scrape,2,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Hindustan Times,source_type.web_scrape,2,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+The Indian Express,source_type.gnews_query,2,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Down to Earth - Pollution,source_type.rss,3,River Health Waste Management Air & Climate,Admin,Approved,2mo ago,—,Edit Deactivate
+Nashik Kumbh Mela 2027 – Infr…,source_type.web_scrape,1,Roads & Bridges Ghats & River Works Power & Lighting +10 more,Bhushan Pravin Jadhav,Approved,1mo ago,—,Edit Deactivate
+Lokmat – Nashik,source_type.web_scrape,3,Roads & Bridges Ghats & River Works Sanitation Infrastructure +24 more,Darshan Dnyaneshwar Sonawane,Approved,1mo ago,—,Edit Deactivate
+Deccan Chronicle,source_type.web_scrape,2,Roads & Bridges Ghats & River Works Transport Systems +7 more,Mrunal A Patil,Approved,1mo ago,—,Edit Deactivate
+eSakal (Sakal Digital),source_type.web_scrape,2,Roads & Bridges Ghats & River Works Policy & Planning +14 more,Bhushan Pravin Jadhav,Approved,1mo ago,—,Edit Deactivate
+Pudhari,source_type.web_scrape,2,Roads & Bridges Ghats & River Works Sanitation Infrastructure +15 more,Bhushan Pravin Jadhav,Approved,1mo ago,—,Edit Deactivate
+The Hindu,source_type.gnews_query,2,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Ministry of External Affairs,source_type.govt_portal,1,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Sansad (Indian Parliament),source_type.govt_portal,1,Budget & Spending Policy & Planning Roads & Bridges +5 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Google news,source_type.gnews_query,3,Roads & Bridges Transport Systems Power & Lighting +8 more,Mayur Sonawane,Approved,1mo ago,—,Edit Deactivate
+DD News -UP,source_type.govt_portal,1,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Mayur Sonawane,Approved,1mo ago,—,Edit Deactivate
+Indiaai - National,source_type.govt_portal,1,Policy & Planning Budget & Spending Roads & Bridges +12 more,Mayur Sonawane,Approved,1mo ago,—,Edit Deactivate
+Oneindia - Nashik,source_type.web_scrape,3,Roads & Bridges Transport Systems Power & Lighting +8 more,Mayur Sonawane,Approved,1mo ago,—,Edit Deactivate
+Prokerala - Nashik,source_type.web_scrape,3,Roads & Bridges Transport Systems Power & Lighting +8 more,Mayur Sonawane,Approved,1mo ago,—,Edit Deactivate
+CAG India – Kumbh Mela Audit …,source_type.pdf_repository,1,Budget & Spending Policy & Planning Roads & Bridges +5 more,Atharva Jagdish Gangurde,Approved,1mo ago,—,Edit Deactivate
+r/india – Kumbh Discussion Th…,source_type.reddit_subreddit,4,Rumors & Misinformation Rituals & Ceremonies Policing & Security,Atharva Jagdish Gangurde,Approved,1mo ago,—,Edit Deactivate
+Google News – Godavari Kumbh …,source_type.gnews_query,3,River Health Waste Management Sanitation Infrastructure,Atharva Jagdish Gangurde,Approved,1mo ago,—,Edit Deactivate
+Times of India,source_type.web_scrape,2,Roads & Bridges Ghats & River Works Sanitation Infrastructure +25 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Nashik District Administration,source_type.govt_portal,1,Policy & Planning Roads & Bridges Ghats & River Works,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Nashik-Trimbakeshwar Kumbh Me…,source_type.govt_portal,1,Policy & Planning Budget & Spending Crowd Management +6 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Press Information Bureau (PIB…,source_type.govt_portal,1,Roads & Bridges Ghats & River Works Sanitation Infrastructure +11 more,Anushri Kawade,Approved,1mo ago,—,Edit Deactivate
+Down to Earth - Water,source_type.rss,3,River Health Drinking Water Supply Waste Management,Admin,Approved,2mo ago,—,Edit Deactivate
+Travel.Economictimesdiatimes …,source_type.web_scrape,3,Roads & Bridges Ghats & River Works Sanitation Infrastructure +16 more,Mayur Sonawane,Approved,1mo ago,—,Edit Deactivate
+PIB India - All Releases,source_type.rss,1,Policy & Planning Budget & Spending Medical Response +5 more,Admin,Approved,2mo ago,—,Edit Deactivate
+deccan herald,source_type.web_scrape,2,Crowd Management Incident Response Policing & Security +25 more,Bhushan Pravin Jadhav,Approved,1mo ago,—,Edit Deactivate
+Times of India - Nashik,source_type.rss,2,Roads & Bridges Ghats & River Works Sanitation Infrastructure +14 more,Admin,Approved,2mo ago,—,Edit Deactivate
+Times of India - India,source_type.rss,2,Policy & Planning Budget & Spending Shahi Snan +3 more,Admin,Approved,2mo ago,—,Edit Deactivate
