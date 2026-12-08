@@ -3,6 +3,7 @@
 # see "Getting the data" in README.md.
 data/
 logs/
+outputs/
 
 # Saved HTML from probing publishers. Useful locally for offline re-parsing,
 # but it is publisher markup and it is bulky.
