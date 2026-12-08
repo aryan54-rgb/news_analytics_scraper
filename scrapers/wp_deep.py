@@ -76,6 +76,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from kumbh_terms import CORE_KW, GEO_KW, IMPACT_KW, classify, hits  # noqa: E402,F401
 from paths import RAW, STATE  # noqa: E402
+from scrapers.translator import translate_text  # noqa: E402
 
 DB = STATE / "multi_state.sqlite"
 
@@ -222,10 +223,13 @@ def store(con, base_name, posts, stats):
             stats["rejected"] += 1
             continue
         sid = hashlib.md5(url.encode()).hexdigest()[:12]
-        rec = {"headline": title, "url": url,
+        h_en = translate_text(title)
+        sub_en = translate_text(exc) if exc else ""
+        rec = {"headline_en": h_en, "headline": title, "url": url,
                "published": to_ms(p.get("date_gmt") or p.get("date")),
                "published_iso": p.get("date_gmt") or p.get("date") or "",
-               "author": "", "subheadline": exc, "story_id": sid, "content_id": sid,
+               "author": "", "subheadline_en": sub_en, "subheadline": exc,
+               "story_id": sid, "content_id": sid,
                "source": base_name, "body": body, "body_chars": len(body),
                "matched_keywords": "|".join(sorted(set(kw))[:12]),
                "is_kumbh_related": tier}

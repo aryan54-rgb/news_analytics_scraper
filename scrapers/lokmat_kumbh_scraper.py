@@ -86,6 +86,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from kumbh_terms import classify  # noqa: E402
 from paths import RAW, STATE  # noqa: E402
+from scrapers.translator import translate_text  # noqa: E402
 
 BASE = "https://www.lokmat.com"
 # Absolute, so the run writes to the same place whatever directory it is
@@ -108,6 +109,10 @@ TIMEOUT = 30
 DELAY = (0.8, 1.6)
 MIN_BODY_CHARS = 250
 MAX_PAGES = 120          # kumbh-mela exhausted at ~79; the ceiling is a backstop
+# /nashik/ is not exhausted at 120: on 2026-10-14 it still served ~10 Nashik
+# links a page at 1,500 and ran out near 3,000. Reaching that archive needs
+# --max-pages, ideally with --section /nashik/ so /maharashtra/ is not walked
+# just as deep for a fraction of the yield.
 
 # Verified live: each returns a page whose article set differs from the generic
 # fallback. Slugs that FAILED that test are listed in trap 1 of the docstring --
@@ -294,23 +299,25 @@ def paginate(label, first_url, page_url, fallback=frozenset(), max_pages=MAX_PAG
             yield u, got[u]
 
 
-def discover_topics(fallback):
+def discover_topics(fallback, max_pages=MAX_PAGES):
     for slug in TOPIC_SLUGS:
         yield from paginate(
             f"topic:{slug}",
             f"{BASE}/topics/{slug}/",
             f"{BASE}/topics/{slug}/page/{{n}}/",
             fallback,
+            max_pages,
         )
 
 
-def discover_sections(fallback):
-    for path in SECTION_PATHS:
+def discover_sections(fallback, paths=SECTION_PATHS, max_pages=MAX_PAGES):
+    for path in paths:
         yield from paginate(
             f"section:{path.strip('/')}",
             f"{BASE}{path}",
             f"{BASE}{path}page/{{n}}/",
             fallback,
+            max_pages,
         )
 
 
@@ -472,11 +479,15 @@ def scrape_article(url, fallback_title=""):
 
     # md5, not the trailing -a-a<digits> id -- see trap 2.
     sid = hashlib.md5(url.encode()).hexdigest()[:12]
+    h_en = translate_text(headline)
+    sub_en = translate_text(subhead) if subhead else ""
     return {
+        "headline_en": h_en,
         "headline": headline, "url": url,
         "published": to_epoch_ms(rec.get("published")),
         "published_iso": rec.get("published", ""),
         "author": (rec.get("author") or "").strip(),
+        "subheadline_en": sub_en,
         "subheadline": subhead, "story_id": sid, "content_id": sid,
         "source": SOURCE, "body": body, "body_chars": len(body),
         "matched_keywords": "|".join(sorted(set(matched))[:12]),
@@ -521,6 +532,11 @@ def main():
                     help="drop articles published before this date")
     ap.add_argument("--end", default=date.today().isoformat())
     ap.add_argument("--limit", type=int, default=0, help="stop after N new articles")
+    ap.add_argument("--max-pages", type=int, default=MAX_PAGES,
+                    help="listing-page ceiling for topics and sections")
+    ap.add_argument("--section", action="append", default=[],
+                    help="section path for --mode sections, e.g. /nashik/; "
+                         "repeatable. Default: all of SECTION_PATHS")
     ap.add_argument("--out", default=OUT_CSV)
     ap.add_argument("--db", default=DB_PATH)
     a = ap.parse_args()
@@ -540,9 +556,10 @@ def main():
 
     streams = []
     if "topics" in modes:
-        streams.append(discover_topics(fallback))
+        streams.append(discover_topics(fallback, a.max_pages))
     if "sections" in modes:
-        streams.append(discover_sections(fallback))
+        streams.append(discover_sections(fallback, a.section or SECTION_PATHS,
+                                         a.max_pages))
     if "rss" in modes:
         streams.append(discover_rss())
     if "urls" in modes:
