@@ -212,7 +212,9 @@ CONTEXTUAL_VETO = [
 # attendee list would score tier 1 "core". These tokens are masked out before
 # positive matching so they are evidence in neither direction; the headline
 # veto above is the only place they still count.
-_AMBIGUOUS_RE = re.compile(r"कुंभार[ेा]?|कुंभे")
+# The Latin spellings too: English desks and Sarkarnama's bilingual headlines
+# write "Kumbhar"/"Kumbhare", which "kumbh" in CORE_KW matched as tier 1.
+_AMBIGUOUS_RE = re.compile(r"कुंभार[ेा]?|कुंभे|kumbhar[e]?", re.IGNORECASE)
 
 
 def mask_ambiguous(text):
