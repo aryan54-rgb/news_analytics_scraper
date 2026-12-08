@@ -19,6 +19,7 @@ Adds two columns the individual scrapers do not carry:
 
 import argparse
 import csv
+import html
 import json
 import re
 import sqlite3
@@ -41,6 +42,21 @@ from paths import CORPUS, STATE  # noqa: E402
 # the same story its copy is the better one.
 SOURCES = [
     (STATE / "timesofindia_state.sqlite", "articles"),
+    (STATE / "indianexpress_state.sqlite", "articles"),
+    (STATE / "esakal_state.sqlite", "articles"),
+    (STATE / "pudhari_state.sqlite", "articles"),
+    (STATE / "saamtv_state.sqlite", "articles"),
+    (STATE / "sarkarnama_state.sqlite", "articles"),
+    (STATE / "mt_state.sqlite", "articles"),
+    (STATE / "mt_archive_state.sqlite", "articles"),
+    (STATE / "news18marathi_state.sqlite", "articles"),
+    (STATE / "abpmajha_state.sqlite", "articles"),
+    (STATE / "hindustantimes_state.sqlite", "articles"),
+    (STATE / "news18_state.sqlite", "articles"),
+    (STATE / "lokmattimes_state.sqlite", "articles"),
+    (STATE / "tv9marathi_state.sqlite", "articles"),
+    (STATE / "punekarnews_state.sqlite", "articles"),
+    (STATE / "gnews_state.sqlite", "articles"),
     (STATE / "toi_state.sqlite", "articles"),
     (STATE / "lokmat_state.sqlite", "articles"),
     (STATE / "multi_state.sqlite", "articles"),
@@ -53,8 +69,8 @@ SOURCES = [
 from kumbh_terms import EVENT_KW as EVENT_TERMS
 from kumbh_terms import hits
 
-FIELDS = ["source", "headline", "url", "published", "published_iso", "author",
-          "subheadline", "story_id", "content_id", "body", "body_chars",
+FIELDS = ["source", "headline_en", "headline", "url", "published", "published_iso", "author",
+          "subheadline_en", "subheadline", "story_id", "content_id", "body", "body_chars",
           "matched_keywords", "is_kumbh_related", "names_event", "event_terms"]
 
 
@@ -81,6 +97,43 @@ def fix_mojibake(text):
         return text.encode("latin-1").decode("utf-8")
     except (UnicodeEncodeError, UnicodeDecodeError):
         return text
+
+
+# Where a CMS's appended promo block starts; everything from here on is cut.
+# esakal-family sites (esakal, saamtv) put a membership pitch and an English
+# SEO paragraph after the story -- 18,021 of 18,083 esakal rows carried it on
+# 2026-10-14. Saam TV drops the space ("सकाळ+चे"). Pudhari (same CMS)
+# appends an app-download pitch instead.
+PROMO_START = re.compile(
+    r"सकाळ\+\s*चे सदस्य व्हा"
+    r"|Read (?:latest )?Marathi news"
+    r"|लोकल ते ग्लोबल बातम्यांसाठी डाऊनलोड करा"
+    r"|'Pudhari' is excited to announce")
+# The "Also Read" link survives as a dangling "हेही वाचा -" once its anchor
+# text is gone; it sits at the end, or just before the promo block.
+ALSO_READ_TAIL = re.compile(r"[\s.]*हेही वाचा\s*[-:]?[\s.]*$")
+# ABP Majha closes with "ही बातमी वाचा:" and a teaser headline. The phrase can
+# also open a mid-story aside, so it is only cut in the last 40% of the body.
+# It also uses a bare "हेही वाचा" line with the teaser on the next line.
+TEASER_TAIL = re.compile(r"ही बातमी (?:पण |ही )?वाचा\s*:"
+                         r"|\n[ \t]*हेही वाचा[ \t]*[:-]?[ \t]*\r?\n")
+
+
+def strip_promo(text):
+    """Unescape entities and cut an appended promo block, or return as is."""
+    if not text:
+        return text
+    # The JSON-LD bodies arrive entity-escaped (&#43; &#39;), which would also
+    # hide the "+" in the first marker.
+    text = html.unescape(text)
+    # A match at 0 is a story-less page that is all promo; emptying it is right.
+    m = PROMO_START.search(text)
+    if m:
+        text = text[:m.start()]
+    tails = [t.start() for t in TEASER_TAIL.finditer(text) if t.start() > 0.6 * len(text)]
+    if tails:
+        text = text[:tails[0]]
+    return ALSO_READ_TAIL.sub("", text.rstrip()).rstrip()
 
 
 def write_csv(path, rows):
@@ -120,6 +173,14 @@ def main():
             for field in ("headline", "subheadline", "body"):
                 if rec.get(field):
                     rec[field] = fix_mojibake(rec[field])
+            # WordPress JSON-LD headlines carry &#8230; and &#8220; as text;
+            # strip_promo only unescapes the body.
+            for field in ("headline", "subheadline"):
+                if rec.get(field):
+                    rec[field] = html.unescape(rec[field])
+            if rec.get("body"):
+                rec["body"] = strip_promo(rec["body"])
+                rec["body_chars"] = len(rec["body"])
 
             text = f"{rec.get('headline','')} {rec.get('body','') or ''}"
             found = hits(text, EVENT_TERMS)

@@ -23,6 +23,11 @@ import re
 import sys
 from pathlib import Path
 
+try:
+    sys.stdout.reconfigure(encoding='utf-8')
+except AttributeError:
+    pass
+
 # This file sits in pipeline/; kumbh_terms and paths live in the project root.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 

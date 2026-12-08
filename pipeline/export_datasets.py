@@ -28,6 +28,7 @@ split, so a row here is the corpus row.
 import argparse
 import csv
 import collections
+import re
 from pathlib import Path
 
 import sys
@@ -51,12 +52,17 @@ READING_ORDER = [
     "subheadline_en", "subheadline",
     "author", "url", "matched_keywords", "names_event", "event_terms",
     "is_kumbh_related", "body_chars", "story_id", "content_id", "dup_group",
-    "published", "body",
+    "published", "translation_status", "quality_flags", "translation_model",
+    "translated_at", "headline_translation_status", "body_en_has_devanagari",
+    "translation_source_matches", "body", "body_en",
 ]
 
 # Columns the corpus only has after an optional stage has run. Absent is fine;
 # present-but-unplaced is not, which is what the check below distinguishes.
-OPTIONAL = {"headline_en", "subheadline_en"}
+OPTIONAL = {"headline_en", "subheadline_en", "body_en", "translation_status",
+            "quality_flags", "translation_model", "translated_at",
+            "headline_translation_status", "body_en_has_devanagari",
+            "translation_source_matches"}
 
 README = """data/datasets — Nashik Kumbh Mela 2027 news corpus
 ==================================================
@@ -84,9 +90,9 @@ columns
   source            publisher slug, same as the filename
   published_iso     publication time, ISO-8601 -- the readable one
   relevance         see above
-  headline_en       machine translation of the headline. 80% of this corpus is
-                    Marathi; this column exists so it can be scanned. It is
-                    Claude output, not the publisher's words -- check anything
+  headline_en       English headline, where available, so the corpus can be
+                    scanned. Translated text is
+                    machine output, not the publisher's words -- check anything
                     you intend to quote against `headline` beside it. Rows that
                     were English already are copied across unchanged.
   headline          as published
@@ -104,6 +110,14 @@ columns
   dup_group         near-duplicate cluster id, blank when not clustered
   published         same instant as published_iso, epoch milliseconds
   body              full article text
+  body_en           English body; original English is copied when no translation is needed
+  translation_status  COMPLETED, NOT_REQUIRED, MISSING, or SOURCE_CHANGED
+  quality_flags     automated translation warnings; COMPLETED does not mean manually validated
+  translation_model model provenance, where translated
+  translated_at     UTC translation timestamp
+  headline_translation_status  TRANSLATED, ORIGINAL_ENGLISH, or NEEDS_TRANSLATION
+  body_en_has_devanagari  YES when any Devanagari remains, even below the quality threshold
+  translation_source_matches  NO means the current source differs from the translated input
 """
 
 
@@ -160,7 +174,9 @@ def main():
         records = sorted(
             by_source[source], key=lambda r: int(r["published"] or 0), reverse=True
         )
-        path = out_dir / f"kumbh_{source}.csv"
+        # gnews labels rows by publisher name, and one publisher's name came
+        # through as a bare URL ("https://mega..."); ':' is illegal on Windows.
+        path = out_dir / f"kumbh_{re.sub(r'[^A-Za-z0-9_.-]+', '_', source)}.csv"
         with open(path, "w", newline="", encoding="utf-8-sig") as fh:
             w = csv.DictWriter(fh, fieldnames=order, extrasaction="ignore")
             w.writeheader()
