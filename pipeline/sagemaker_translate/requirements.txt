@@ -1,0 +1,4 @@
+transformers==4.44.2
+IndicTransToolkit==1.1.1
+sentencepiece==0.2.2
+sacremoses==0.2.0
