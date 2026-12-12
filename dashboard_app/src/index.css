@@ -1,0 +1,302 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+/*
+ * Kumbh Monitor · Jade Dragon & Peach Blossom Color System
+ * Mode D (Rich Multi-Color with fixed roles) + Swiss/Editorial structural hairlines
+ * Lightness steps: 50(.97) -> 950(.23), Chroma factor: .15 -> 1 -> .45
+ */
+
+:root {
+  /* Primary · Jade Dragon (base hue 166deg, shifts 158deg -> 175deg across scale, base C = 0.125) */
+  --primary-50: oklch(0.97 0.019 158);  /* #EDF9F5 */
+  --primary-100: oklch(0.94 0.038 160); /* #D6F2E8 */
+  --primary-200: oklch(0.88 0.069 162); /* #ACE3D0 */
+  --primary-300: oklch(0.80 0.100 164); /* #77CEB2 */
+  --primary-400: oklch(0.71 0.119 165); /* #48B594 */
+  --primary-500: oklch(0.63 0.125 166); /* #2B9B7B */
+  --primary-600: oklch(0.55 0.125 168); /* #177F63 */
+  --primary-700: oklch(0.47 0.113 170); /* #0E664F */
+  --primary-800: oklch(0.39 0.094 172); /* #0E4F3E */
+  --primary-900: oklch(0.31 0.075 174); /* #0F3A2F */
+  --primary-950: oklch(0.23 0.056 175); /* #0A251F */
+
+  /* Secondary · Peach Blossom (base hue 12deg, shifts 22deg -> 4deg across scale, base C = 0.145) */
+  --secondary-50: oklch(0.97 0.022 22);  /* #FDF2F1 */
+  --secondary-100: oklch(0.94 0.044 20); /* #FCE3E1 */
+  --secondary-200: oklch(0.88 0.080 18); /* #F9C5C3 */
+  --secondary-300: oklch(0.80 0.116 15); /* #F39EA0 */
+  --secondary-400: oklch(0.71 0.138 13); /* #EA7A80 */
+  --secondary-500: oklch(0.63 0.145 12); /* #DD5C68 */
+  --secondary-600: oklch(0.55 0.145 10); /* #C54251 */
+  --secondary-700: oklch(0.47 0.131 8);  /* #A43240 */
+  --secondary-800: oklch(0.39 0.109 6);  /* #822734 */
+  --secondary-900: oklch(0.31 0.087 5);  /* #611E28 */
+  --secondary-950: oklch(0.23 0.065 4);  /* #42141B */
+
+  /* Accent · Tea-House Amber / Lantern Gold (base hue 72deg, shifts 80deg -> 62deg, base C = 0.135) */
+  --accent-50: oklch(0.97 0.020 80);   /* #FCF7EB */
+  --accent-100: oklch(0.94 0.041 78);  /* #F8ECD2 */
+  --accent-200: oklch(0.88 0.074 76);  /* #F1D9A2 */
+  --accent-300: oklch(0.80 0.108 74);  /* #E5BD6A */
+  --accent-400: oklch(0.71 0.128 72);  /* #D7A03E */
+  --accent-500: oklch(0.63 0.135 70);  /* #C18622 */
+  --accent-600: oklch(0.55 0.135 68);  /* #A26D15 */
+  --accent-700: oklch(0.47 0.122 66);  /* #845611 */
+  --accent-800: oklch(0.39 0.101 64);  /* #664210 */
+  --accent-900: oklch(0.31 0.081 63);  /* #4C310D */
+  --accent-950: oklch(0.23 0.061 62);  /* #332009 */
+
+  /* Neutral · Washi Cream & Bamboo Ink (celadon-warm tinted neutrals, C = 0.008 -> 0.018) */
+  --neutral-50: oklch(0.975 0.011 92);   /* #F8F6EE · warm rice-paper */
+  --neutral-100: oklch(0.945 0.012 95);  /* #F0ECE0 */
+  --neutral-200: oklch(0.885 0.013 108); /* #DCD9CC */
+  --neutral-300: oklch(0.805 0.014 125); /* #C2C2B6 */
+  --neutral-400: oklch(0.710 0.015 142); /* #A1A69B */
+  --neutral-500: oklch(0.610 0.016 154); /* #808982 */
+  --neutral-600: oklch(0.515 0.016 158); /* #646F68 */
+  --neutral-700: oklch(0.425 0.016 162); /* #4C5751 */
+  --neutral-800: oklch(0.335 0.015 166); /* #343F3B */
+  --neutral-900: oklch(0.255 0.014 168); /* #202B27 */
+  --neutral-950: oklch(0.185 0.013 170); /* #121B18 */
+
+  /* Semantic role tokens · Light mode (Washi Daylight) */
+  --bg: var(--neutral-50);
+  --surface: oklch(0.992 0.006 90);
+  --surface-raised: oklch(0.998 0.003 90);
+  --surface-subtle: var(--neutral-100);
+  --border: var(--neutral-200);
+  --border-strong: var(--neutral-300);
+  --text: var(--neutral-950);
+  --text-secondary: var(--neutral-700);
+  --muted: var(--neutral-600);
+
+  --primary: var(--primary-700);
+  --primary-hover: var(--primary-800);
+  --primary-soft: var(--primary-100);
+  --primary-ink: var(--primary-900);
+  --primary-fg: #ffffff;
+
+  --secondary: var(--secondary-600);
+  --secondary-soft: var(--secondary-100);
+  --secondary-ink: var(--secondary-800);
+
+  --accent: var(--accent-600);
+  --accent-soft: var(--accent-100);
+  --accent-ink: var(--accent-800);
+
+  --success: var(--primary-700);
+  --success-soft: var(--primary-100);
+  --warning: var(--accent-600);
+  --warning-soft: var(--accent-100);
+  --danger: oklch(0.50 0.165 24); /* #B12F29 · Vermilion Hanko Seal */
+  --danger-hover: oklch(0.43 0.155 24);
+  --danger-soft: oklch(0.94 0.042 24); /* #FCE5E2 */
+  --running: oklch(0.52 0.120 220); /* #206EA0 · River Indigo */
+  --running-soft: oklch(0.94 0.032 220);
+
+  --console-bg: var(--neutral-950);
+  --console-fg: var(--primary-100);
+
+  --shadow-hairline: 0 1px 0 oklch(0.25 0.02 165 / 0.06);
+  --shadow-card: 0 1px 2px oklch(0.25 0.02 165 / 0.04), 0 8px 24px -12px oklch(0.25 0.03 165 / 0.08);
+  --shadow-dialog: 0 24px 60px -16px oklch(0.18 0.03 170 / 0.35);
+
+  --font-display: "Fraunces Variable", "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", Consolas, monospace;
+}
+
+:root[data-theme="dark"] {
+  /* Lantern Night Tea-House: neutral-950 base, ~20% lower chroma */
+  --bg: var(--neutral-950);
+  --surface: oklch(0.22 0.013 170);
+  --surface-raised: oklch(0.26 0.014 168);
+  --surface-subtle: oklch(0.20 0.012 170);
+  --border: oklch(0.32 0.015 168);
+  --border-strong: oklch(0.40 0.016 166);
+  --text: var(--neutral-50);
+  --text-secondary: var(--neutral-300);
+  --muted: var(--neutral-400);
+
+  --primary: oklch(0.71 0.095 164);
+  --primary-hover: oklch(0.78 0.085 163);
+  --primary-soft: oklch(0.29 0.055 170);
+  --primary-ink: var(--primary-200);
+  --primary-fg: var(--neutral-950);
+
+  --secondary: oklch(0.74 0.105 14);
+  --secondary-soft: oklch(0.30 0.055 10);
+  --secondary-ink: var(--secondary-200);
+
+  --accent: oklch(0.75 0.100 72);
+  --accent-soft: oklch(0.30 0.050 66);
+  --accent-ink: var(--accent-200);
+
+  --success: oklch(0.72 0.095 164);
+  --success-soft: oklch(0.28 0.055 170);
+  --warning: oklch(0.75 0.100 72);
+  --warning-soft: oklch(0.29 0.050 66);
+  --danger: oklch(0.68 0.130 22);
+  --danger-hover: oklch(0.74 0.120 22);
+  --danger-soft: oklch(0.29 0.060 22);
+  --running: oklch(0.72 0.095 218);
+  --running-soft: oklch(0.29 0.050 218);
+
+  --console-bg: oklch(0.15 0.012 170);
+  --console-fg: var(--primary-200);
+
+  --shadow-hairline: 0 1px 0 oklch(0 0 0 / 0.35);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.25), 0 12px 32px -12px oklch(0 0 0 / 0.45);
+  --shadow-dialog: 0 24px 70px -12px oklch(0 0 0 / 0.72);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--text);
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom hairline scrollbars for console & table */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+/* Themed progress bar animations · Jade Dragon Silk & Tea-House Lantern Flow */
+@keyframes jadeSilkFlow {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes queueMist {
+  0%, 100% {
+    opacity: 0.25;
+    transform: translateX(-35%);
+  }
+  50% {
+    opacity: 0.65;
+    transform: translateX(65%);
+  }
+}
+
+@keyframes lanternTipPulse {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.progress-flow-running {
+  background-image: linear-gradient(
+    90deg,
+    var(--primary) 0%,
+    var(--primary-400) 38%,
+    var(--secondary-300) 52%,
+    var(--primary-400) 66%,
+    var(--primary) 100%
+  );
+  background-size: 200% 100%;
+  animation: jadeSilkFlow 2.6s linear infinite;
+}
+
+.progress-flow-complete {
+  background-image: linear-gradient(
+    90deg,
+    var(--primary-700) 0%,
+    var(--primary-500) 65%,
+    var(--primary-400) 100%
+  );
+}
+
+.progress-flow-queued {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--accent-300) 45%,
+    var(--secondary-200) 60%,
+    transparent 100%
+  );
+  animation: queueMist 2.4s ease-in-out infinite;
+}
+
+.progress-lantern-tip {
+  background-color: var(--secondary-200);
+  box-shadow: 0 0 8px 1px var(--secondary-300);
+  animation: lanternTipPulse 1.6s ease-in-out infinite;
+}
+
+.bamboo-track-ticks {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(25% - 1px),
+    var(--surface) calc(25% - 1px),
+    var(--surface) 25%
+  );
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-flow-running,
+  .progress-flow-queued,
+  .progress-lantern-tip {
+    animation: none;
+  }
+}
