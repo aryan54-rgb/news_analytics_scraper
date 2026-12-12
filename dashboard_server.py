@@ -171,3 +171,91 @@ def action(body):
         threading.Thread(target=worker, args=(current,)).start()
     else:
         raise ValueError('Action unavailable')
+
+
+STATIC_MIMES = {
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.svg': 'image/svg+xml',
+    '.png': 'image/png',
+    '.woff2': 'font/woff2',
+    '.woff': 'font/woff',
+    '.json': 'application/json; charset=utf-8',
+}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def reply(self, data, mime='application/json; charset=utf-8', code=200):
+        raw = data if isinstance(data, bytes) else json.dumps(data).encode()
+        self.send_response(code)
+        self.send_header('Content-Type', mime if ';' in mime or not mime.startswith(('text/', 'application/')) else mime + '; charset=utf-8')
+        self.send_header('Content-Length', str(len(raw)))
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Frame-Options', 'DENY')
+        self.send_header('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-ancestors 'none'")
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def do_GET(self):
+        if self.headers.get('Host') != HOST:
+            return self.send_error(403)
+        path = self.path.split('?', 1)[0]
+        dist_dir = (ROOT / 'dashboard').resolve()
+        if path == '/':
+            return self.reply((dist_dir / 'index.html').read_bytes(), STATIC_MIMES['.html'])
+        if path.startswith('/assets/'):
+            target = (dist_dir / path.lstrip('/')).resolve()
+            if target.is_relative_to(dist_dir) and target.is_file():
+                mime = STATIC_MIMES.get(target.suffix.lower(), 'application/octet-stream')
+                return self.reply(target.read_bytes(), mime)
+            return self.send_error(404)
+        with LOCK:
+            if path == '/state':
+                return self.reply(snapshot())
+            if path.startswith('/log/'):
+                key = path[5:]
+                runs = history()
+                run = current or (runs[0] if runs else {})
+                if key == 'pipeline':
+                    return self.reply(tail(LOGS / run.get('log', 'none'), 4000) + '\n' + '\n'.join(run.get('messages', [])))
+                if key in SOURCES and run.get('folder'):
+                    return self.reply(tail(LOGS / run['folder'] / (key + '.log'), 5000))
+                return self.reply('')
+        self.send_error(404)
+
+    def do_POST(self):
+        if self.path != '/action' or self.headers.get('Host') != HOST or self.headers.get('Origin') != URL:
+            return self.send_error(403)
+        try:
+            size = int(self.headers.get('Content-Length', 0))
+            if not 0 < size < 4096:
+                raise ValueError('Invalid request size')
+            body = json.loads(self.rfile.read(size))
+            if not isinstance(body, dict):
+                raise ValueError('Invalid request')
+            with LOCK:
+                action(body)
+            self.reply(True)
+        except (ValueError, OSError) as exc:
+            self.reply(str(exc), code=400)
+
+
+class Server(ThreadingHTTPServer):
+    allow_reuse_address = False
+
+
+if __name__ == '__main__':
+    HISTORY.mkdir(exist_ok=True, parents=True)
+    BASE = baseline()
+    try:
+        server = Server(('127.0.0.1', 8765), Handler)
+    except OSError:
+        webbrowser.open(URL)
+    else:
+        if '--no-browser' not in sys.argv:
+            webbrowser.open(URL)
+        server.serve_forever()
