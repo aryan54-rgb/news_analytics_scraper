@@ -21,6 +21,27 @@ The detailed counts and translation examples below describe an older snapshot.
 
 ## Getting started
 
+### Local web dashboard
+
+On Windows double-click **News Dashboard.pyw**. On this computer you can also
+use **Open News Dashboard** in the project folder. Reopen the running dashboard
+at http://127.0.0.1:8765/ . It runs locally and keeps working after the tab closes.
+The project virtual environment and databases described below are required.
+
+Select publishers and choose **Run selected**, or use **Rebuild offline** to
+skip collection. Selection limits collection only. Exports include all saved
+sources. Stop collection interrupts active scrapers and skips export. Committed
+articles remain saved. Avoid starting another run from the command line while
+the dashboard is busy.
+
+The dashboard checks progress every 2.5 seconds. For scrapers that report scan
+units, progress counts days, months or queries. After two units the estimate
+uses the observed rate. Otherwise approximate progress and duration use the
+median of up to three recent successful runs, with older logs as a fallback.
+Network delays, retries and date ranges can affect these estimates. Queued
+jobs show expected runtime once started. The estimate excludes export time.
+Run history lists the latest 50 dashboard runs and opens completed exports.
+
 ### Windows launcher for an existing local dataset
 
 Double-click **Run News Pipeline.cmd** in the project folder. Use **1** to
