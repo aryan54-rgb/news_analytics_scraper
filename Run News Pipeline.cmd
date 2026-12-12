@@ -19,4 +19,3 @@ if "%selection%"=="2" set "mode=--refresh"
 set "result=%errorlevel%"
 pause
 exit /b %result%
-
