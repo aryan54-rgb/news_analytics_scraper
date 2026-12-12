@@ -94,6 +94,7 @@ def main():
     ap.add_argument("--only", nargs="+", metavar="SOURCE",
                     help="run just these sources ('english' expands to the English outlets)")
     ap.add_argument("--tag", help="suffix for the log directory, so a partial run keeps its own logs")
+    ap.add_argument("--collect-only", action="store_true", help="Leave corpus generation to the caller")
     a = ap.parse_args()
     if a.only:
         wanted = {s for name in a.only for s in (ENGLISH if name == "english" else (name,))}
@@ -117,6 +118,13 @@ def main():
         report["scraper_results"] = [f.result() for f in futures] + wp.result()
     report["after"] = counts()
     report["added"] = {k: v - report["before"].get(k, 0) for k, v in report["after"].items()}
+    if a.collect_only:
+        report["finished"] = datetime.datetime.now().isoformat()
+        (RUN / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+        failed = [r["name"] for r in report["scraper_results"] if r["exit_code"]]
+        if failed:
+            sys.exit(f"Failed sources: {', '.join(failed)}. Logs: {RUN}")
+        return
 
     # The rebuild overwrites the raw corpus; keep the 2026-10-17 copy.
     backup = ROOT / "data" / "archive" / f"before_forward_refresh_{STAMP}"
