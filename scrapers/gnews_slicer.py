@@ -183,6 +183,7 @@ def run_slicer(conn, queries=None, start_date="2022-01-01", end_date=None, limit
     total_collected = 0
 
     for q_idx, q in enumerate(queries, 1):
+        print(f"PROGRESS {q_idx - 1}/{len(queries)} queries", flush=True)
         print(f"\n[{q_idx}/{len(queries)}] Query: \"{q}\"")
         curr_start = start_dt
         
