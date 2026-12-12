@@ -23,12 +23,15 @@ from pathlib import Path
 import shutil
 import sqlite3
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 TODAY = datetime.date.today().isoformat()
 STAMP = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
 RUN = ROOT / "logs" / f"forward_refresh_{TODAY}"
 PYTHON = ROOT / ".venv" / "Scripts" / "python.exe"
+if not PYTHON.exists():
+    PYTHON = Path(sys.executable)
 STATE = ROOT / "data" / "state"
 CORPUS = ROOT / "data" / "corpus"
 
