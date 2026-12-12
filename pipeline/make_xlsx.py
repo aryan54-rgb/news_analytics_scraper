@@ -165,6 +165,8 @@ def write_source_sheet(wb, source, rows):
 
     for cell_row in ws.iter_rows(min_row=2):
         for cell in cell_row:
+            if cell.data_type == "f":
+                cell.data_type = "s"  # Scraped text is never a workbook formula.
             cell.font = BASE
 
     ws.freeze_panes = "A2"
