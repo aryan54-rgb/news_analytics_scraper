@@ -21,6 +21,32 @@ The detailed counts and translation examples below describe an older snapshot.
 
 ## Getting started
 
+### Windows launcher for an existing local dataset
+
+Double-click **Run News Pipeline.cmd** in the project folder. Use **1** to
+rebuild offline from saved databases or **2** to collect news first. The
+online option uses the forward sweep from October 1, 2026 through today
+and updates scraper state and raw exports. A failed scraper stops the run.
+Check the progress log under `logs/` and rerun after fixing the cause.
+
+Both options require the project virtual environment, saved scraper databases
+and `data/state/translation_corpus.sqlite`. They reuse saved translations,
+flag missing or changed bodies and never launch SageMaker. Each successful
+run creates a separate `outputs/runs/<timestamp>/` folder with publisher
+CSVs, an Excel workbook and report.json. Allow several GB of working space.
+Existing published datasets and corpus CSVs stay in place.
+
+PowerShell equivalents, including a single-source collection example
+(the export still includes all saved sources):
+
+```powershell
+.\.venv\Scripts\python.exe run_pipeline.py
+.\.venv\Scripts\python.exe run_pipeline.py --refresh
+.\.venv\Scripts\python.exe run_pipeline.py --refresh --only lokmat
+```
+
+### First-time setup
+
 ```bash
 git clone https://github.com/aryan54-rgb/news_analytics_scraper.git
 cd news_analytics_scraper
