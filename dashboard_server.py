@@ -108,3 +108,66 @@ def snapshot():
                         row.update(done=int(n), total=int(total), unit=unit)
     return dict(run=run, history=past, sources=estimates(past), today=date.today().isoformat(),
                 since=FORWARD_FROM, now=time.time())
+
+
+def worker(run):
+    args = [str(Path(sys.executable).with_name('python.exe') if os.name == 'nt' else sys.executable),
+            '-u', 'run_pipeline.py']
+    if run['selected']:
+        args += ['--refresh', '--only', *run['selected']]
+    code = 1
+    try:
+        with subprocess.Popen(args, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              text=True, encoding='utf8', errors='replace',
+                              env=dict(os.environ, PYTHONIOENCODING='utf-8'),
+                              creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)) as proc:
+            for line in proc.stdout:
+                line = line.strip()
+                with LOCK:
+                    run['messages'].append(line)
+                    if line.startswith('Progress log:'):
+                        path = Path(line.split(': ', 1)[1])
+                        run['log'] = path.name
+                        run['stamp'] = path.stem.removeprefix('pipeline_')
+                    elif line.startswith('Collecting news'):
+                        run['stage'] = 'Collecting news'
+                        run['folder'] = f"forward_refresh_{date.today().isoformat()}_{run['stamp']}"
+                    elif re.match(r'\d/5 ', line):
+                        run['stage'] = line
+            code = proc.wait()
+    except Exception as exc:
+        run['messages'].append(str(exc))
+    with LOCK:
+        if run.get('log'):
+            run['jobs'] = events(tail(LOGS / run['log']))
+        run.update(end=time.time(), state='Complete' if code == 0 else
+                   'Stopped' if run.get('stopping') else 'Failed')
+        tmp = HISTORY / (str(time.time_ns()) + '.tmp')
+        tmp.write_text(json.dumps(run), encoding='utf8')
+        tmp.replace(tmp.with_suffix('.json'))
+
+
+def action(body):
+    global current
+    cmd = body.get('action')
+    busy = current and current['state'] == 'Running'
+    if cmd == 'stop' and busy and current['stage'] == 'Collecting news':
+        folder = LOGS / current['folder']
+        folder.mkdir(exist_ok=True, parents=True)
+        (folder / 'stop.request').touch()
+        current['stopping'] = True
+    elif cmd == 'open':
+        run = next((r for r in history() if r.get('stamp') == body.get('stamp') and r['state'] == 'Complete'), None)
+        if not run or not re.fullmatch(r'\d{8}-\d{6}-\d{6}', run['stamp']):
+            raise ValueError('Unknown export')
+        os.startfile(ROOT / 'outputs/runs' / run['stamp'])
+    elif cmd in ('refresh', 'offline'):
+        if busy:
+            raise ValueError('A run is already in progress.')
+        keys = body.get('selected') if cmd == 'refresh' else []
+        if not isinstance(keys, list) or (cmd == 'refresh' and not keys) or any(k not in SOURCES for k in keys):
+            raise ValueError('Select at least one valid scraper.')
+        current = dict(start=time.time(), state='Running', stage='Starting', selected=keys, jobs={}, messages=[])
+        threading.Thread(target=worker, args=(current,)).start()
+    else:
+        raise ValueError('Action unavailable')
