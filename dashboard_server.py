@@ -54,3 +54,57 @@ def events(text):
 def history():
     return [json.loads(p.read_text(encoding='utf8'))
             for p in sorted(HISTORY.glob('*.json'), reverse=True)[:50]]
+
+
+def baseline():
+    # Old runs have runner logs, or on Windows a completed scraper log with
+    # creation and modification times. Ignore aborted and copied logs.
+    samples = {key: [] for key in SOURCES}
+    fallback = {key: [] for key in SOURCES}
+    for folder in LOGS.glob('*refresh_*'):
+        if not folder.is_dir() or re.search(r'_\d{8}-\d{6}-\d{6}$', folder.name):
+            continue
+        recorded = events(tail(folder / 'runner.log'))
+        for key in SOURCES:
+            row = recorded.get(key, {})
+            p = folder / (key + '.log')
+            if row.get('code') == 0:
+                end, duration = row['end'], row['end'] - row['start']
+            elif not row and p.exists() and hasattr(p.stat(), 'st_birthtime'):
+                if not re.search(r'>> Wrote |new this run:|sweep finished!', tail(p, 500)):
+                    continue
+                end = p.stat().st_mtime
+                duration = end - p.stat().st_birthtime
+            else:
+                continue
+            if 1 < duration < 86400:
+                bucket = samples if folder.name.startswith('forward_refresh_') else fallback
+                bucket[key].append((end, duration))
+    return {k: samples[k] or fallback[k] for k in SOURCES}
+
+
+def estimates(past):
+    samples = {k: list(v) for k, v in BASE.items()}
+    for run in past:
+        for key, row in run['jobs'].items():
+            if row.get('code') == 0:
+                samples[key].append((row['end'], row['end'] - row['start']))
+    return {k: dict(seconds=round(statistics.median(x[1] for x in sorted(v)[-3:])),
+                    last=max(v)[0]) if v else {} for k, v in samples.items()}
+
+
+def snapshot():
+    past = history()
+    run = current.copy() if current else (past[0] if past else None)
+    if run and run['state'] == 'Running':
+        if run.get('log'):
+            run['jobs'] = events(tail(LOGS / run['log']))
+        if run.get('folder'):
+            for key, row in run['jobs'].items():
+                if 'end' not in row:
+                    matches = PROGRESS.findall(tail(LOGS / run['folder'] / (key + '.log')))
+                    if matches:
+                        n, total, unit = matches[-1]
+                        row.update(done=int(n), total=int(total), unit=unit)
+    return dict(run=run, history=past, sources=estimates(past), today=date.today().isoformat(),
+                since=FORWARD_FROM, now=time.time())
