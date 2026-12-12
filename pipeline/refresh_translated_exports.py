@@ -3,6 +3,7 @@
 Writes staged CSVs and workbook input under outputs/translation_refresh.
 Publication follows independent CSV/XLSX reconciliation.
 """
+import argparse
 import collections
 import csv
 import datetime
@@ -32,9 +33,7 @@ def normalized(text):
     return re.sub(r'\s+', ' ', html.unescape(text or '').strip()).lower()
 
 
-def main():
-    csv.field_size_limit(10**9)
-    WORK.mkdir(exist_ok=True, parents=True)
+def backup_exports():
     backup = ROOT / 'data/archive' / ('before_translated_exports_' + datetime.datetime.now().strftime('%Y%m%d-%H%M%S'))
     backup.mkdir()
     shutil.copytree(ROOT / 'data/datasets', backup / 'datasets')
@@ -43,7 +42,19 @@ def main():
         if path.exists():
             shutil.copy2(path, backup / name)
     print('Backup:', backup, flush=True)
-    stage = WORK / 'datasets'
+    return backup
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--isolated', type=Path, help='Read and write in a private run directory')
+    isolated = parser.parse_args().isolated
+    csv.field_size_limit(10**9)
+    work = isolated or WORK
+    work.mkdir(exist_ok=True, parents=True)
+    backup = None if isolated else backup_exports()
+    src = (isolated or ROOT / 'data/corpus') / 'kumbh_corpus_relabeled.csv'
+    stage = work / 'datasets'
     stage.mkdir(exist_ok=True)
     con = sqlite3.connect((ROOT / 'data/state/translation_corpus.sqlite').as_uri() + '?mode=ro', uri=True)
     con.row_factory = sqlite3.Row
@@ -55,7 +66,7 @@ def main():
     qa = [['headline_en', 'translation_status', 'headline_translation_status', 'quality_flags']]
     digest_original = hashlib.sha256()
     digest_joined = hashlib.sha256()
-    with (ROOT / 'data/corpus/kumbh_corpus_relabeled.csv').open(encoding='utf-8-sig', newline='') as original, (WORK / 'kumbh_corpus_translated.csv').open('w', encoding='utf-8-sig', newline='') as merged:
+    with src.open(encoding='utf-8-sig', newline='') as original, (work / 'kumbh_corpus_translated.csv').open('w', encoding='utf-8-sig', newline='') as merged:
         reader = csv.DictReader(original)
         fields = list(reader.fieldnames) + [k for k in META if k not in reader.fieldnames]
         writer = csv.DictWriter(merged, fieldnames=fields)
@@ -116,8 +127,11 @@ def main():
                 handles[source] = (stage / f'kumbh_{safe}.csv').open('w', encoding='utf-8-sig', newline='')
                 writers[source] = csv.DictWriter(handles[source], fieldnames=fields)
                 writers[source].writeheader()
-                ndhandles[source] = (WORK / f'rows_{len(ndhandles)}.jsonl').open('w', encoding='utf-8')
+                if not isolated:
+                    ndhandles[source] = (work / f'rows_{len(ndhandles)}.jsonl').open('w', encoding='utf-8')
             writers[source].writerow(row)
+            if isolated:
+                continue
             cells = []
             for key in COLS:
                 value = row.get(key, '')
@@ -141,20 +155,28 @@ def main():
                 print('Joined', report['corpus_rows'], 'rows', flush=True)
     for handle in [*handles.values(), *ndhandles.values()]:
         handle.close()
-    assert digest_original.digest() == digest_joined.digest(), 'Original data changed'
+    if digest_original.digest() != digest_joined.digest():
+        raise ValueError('Original data changed')
+    if not isolated:
+        write_manifest(work, summary, ndhandles, qa)
+    else:
+        del report['excel_truncated_cells'], report['backup']
+    report.update(source_count=len(summary), usable_translation_statuses=dict(statuses),
+                  usable_body_residual_script=sum(s['devanagari'] for s in summary.values()),
+                  usable_headlines_unresolved=sum(s['headline_missing'] for s in summary.values()),
+                  originals_verified_sha256=digest_joined.hexdigest())
+    (work / 'report.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
+    print(json.dumps(report, indent=2), flush=True)
+
+
+def write_manifest(work, summary, ndhandles, qa):
     order = sorted(summary, key=lambda k:(-summary[k]['articles'], k))
     keys = ['articles', 'core', 'impact', 'precedent', 'weak', 'junk', 'translated', 'native', 'unavailable', 'devanagari', 'headline_missing']
     matrix = [[source, *(summary[source][k] for k in keys)] for source in order]
     matrix.append(['TOTAL', *(sum(s[k] for s in summary.values()) for k in keys)])
     manifest = {'columns':COLS, 'widths':WIDTHS, 'summaryHeaders':['source','articles','core','impact','precedent','weak','junk','Bodies translated','English originals','Unavailable bodies','Residual script','Headlines unresolved'],
                 'summary':matrix, 'sources':[{'source':s,'file':Path(ndhandles[s].name).name,'rows':summary[s]['articles']} for s in order], 'qaRows':qa}
-    (WORK / 'workbook_manifest.json').write_text(json.dumps(manifest, ensure_ascii=False), encoding='utf-8')
-    report.update(source_count=len(summary), usable_translation_statuses=dict(statuses),
-                  usable_body_residual_script=sum(s['devanagari'] for s in summary.values()),
-                  usable_headlines_unresolved=sum(s['headline_missing'] for s in summary.values()),
-                  originals_verified_sha256=digest_joined.hexdigest())
-    (WORK / 'report.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
-    print(json.dumps(report, indent=2), flush=True)
+    (work / 'workbook_manifest.json').write_text(json.dumps(manifest, ensure_ascii=False), encoding='utf-8')
 
 
 if __name__ == '__main__':
