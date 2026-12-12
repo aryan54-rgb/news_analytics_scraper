@@ -307,6 +307,7 @@ def crawl_sitemaps(conn, start_date="2022-01-01", end_date=None, limit=None):
     print(f"Target date range [{start_date} to {end_date}]: {total_days} days to scan.")
 
     while curr_dt >= start_dt:
+        print(f"PROGRESS {scanned_days}/{total_days} days", flush=True)
         dt_str = curr_dt.strftime("%Y-%m-%d")
         sm_url = f"{BASE}/sitemap/sitemap-daily-{dt_str}.xml"
         scanned_days += 1
