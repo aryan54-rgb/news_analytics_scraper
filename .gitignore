@@ -4,6 +4,32 @@
 data/
 logs/
 outputs/
+Open News Dashboard.lnk
+
+# Local frontend dependencies and TypeScript build cache
+node_modules/
+*.tsbuildinfo
+.vite/
+dashboard_app/dist/
+*.log
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Local scraper state and SQLite sidecar files
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-*
+*.sqlite3-*
+*.db-wal
+*.db-shm
+*.db-journal
 
 # Saved HTML from probing publishers. Useful locally for offline re-parsing,
 # but it is publisher markup and it is bulky.
@@ -21,10 +47,15 @@ docs/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 *.egg-info/
 
 # Virtual environments
 .venv/
+.venv_gpu/
 venv/
 env/
 
