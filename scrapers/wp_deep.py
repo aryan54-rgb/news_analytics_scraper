@@ -334,11 +334,14 @@ def main():
         print("   none found (site may not expose taxonomy endpoints)")
 
     try:
-        for kind, tid, nm, cnt in taxes:
+        total = len(taxes) + (0 if a.skip_search else len(SEARCH_TERMS))
+        for i, (kind, tid, nm, cnt) in enumerate(taxes):
+            print(f"PROGRESS {i}/{total} queries", flush=True)
             run_query(con, name, base, f"{kind}:{nm[:24]}", {kind: tid},
                       start, end, stats)
         if not a.skip_search:
-            for t in SEARCH_TERMS:
+            for i, t in enumerate(SEARCH_TERMS, len(taxes)):
+                print(f"PROGRESS {i}/{total} queries", flush=True)
                 run_query(con, name, base, f"search:{t}", {"search": t},
                           start, end, stats)
     except KeyboardInterrupt:
