@@ -111,6 +111,7 @@ def days(start, end):
     """Each date from end back to start, newest first."""
     d = end
     while d >= start:
+        print(f"PROGRESS {(end-d).days}/{(end-start).days+1} days", flush=True)
         yield d
         d -= timedelta(days=1)
 
@@ -118,7 +119,9 @@ def days(start, end):
 def months(start, end):
     """(year, month) from end back to start, newest first."""
     y, m = end.year, end.month
+    total = (end.year - start.year) * 12 + end.month - start.month + 1
     while (y, m) >= (start.year, start.month):
+        print(f"PROGRESS {(end.year-y)*12 + end.month-m}/{total} months", flush=True)
         yield y, m
         y, m = (y, m - 1) if m > 1 else (y - 1, 12)
 
