@@ -71,9 +71,20 @@ def counts():
 
 def run(name, arguments):
     print(f"START {name} {datetime.datetime.now().isoformat()}", flush=True)
+    stop = RUN / "stop.request"
     with (RUN / f"{name}.log").open("w", encoding="utf-8") as log:
-        code = subprocess.call([str(PYTHON), "-u", *arguments], cwd=ROOT,
-                               stdout=log, stderr=subprocess.STDOUT)
+        code = 130
+        if not stop.exists():
+            with subprocess.Popen([str(PYTHON), "-u", *arguments], cwd=ROOT,
+                                  stdout=log, stderr=subprocess.STDOUT) as proc:
+                while True:
+                    try:
+                        code = proc.wait(timeout=1)
+                        break
+                    except subprocess.TimeoutExpired:
+                        if stop.exists():
+                            proc.terminate()
+                            break
     print(f"END {name} exit={code} {datetime.datetime.now().isoformat()}", flush=True)
     return {"name": name, "exit_code": code}
 
