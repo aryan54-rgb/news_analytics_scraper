@@ -1,6 +1,6 @@
 import { Terminal } from 'lucide-react'
-import { motion } from 'motion/react'
-import { formatDuration, getPublisherName } from '../lib/scrapers'
+import { DragonProgress } from './DragonProgress'
+import { formatDuration } from '../lib/scrapers'
 import type { DashboardSnapshot, DescribedJob, JobStatus } from '../types'
 
 interface PipelineTelemetryProps {
@@ -8,15 +8,6 @@ interface PipelineTelemetryProps {
   selected: Set<string>
   jobsMap: Record<string, DescribedJob>
   onOpenPipelineLog: () => void
-}
-
-const SEGMENT_COLORS: Record<JobStatus, string> = {
-  Ready: 'var(--border)',
-  Queued: 'var(--accent)',
-  Running: 'var(--running)',
-  Complete: 'var(--success)',
-  Failed: 'var(--danger)',
-  Stopped: 'var(--secondary)',
 }
 
 export function PipelineTelemetry({
@@ -62,7 +53,7 @@ export function PipelineTelemetry({
         backgroundColor: 'var(--surface)',
       }}
     >
-      {/* Left 7 columns: Stage, segmented progress bar, and timestamps */}
+      {/* Left 7 columns: Stage, collection progress, and timestamps */}
       <div className="flex flex-col justify-between gap-4 p-5 sm:p-6 lg:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -93,46 +84,14 @@ export function PipelineTelemetry({
           </button>
         </div>
 
-        {/* Segmented Swiss & Bamboo progress strip */}
-        <div className="flex gap-1 py-1" role="group" aria-label="Per-publisher run status">
-          {group.length > 0 ? (
-            group.map((key, idx) => {
-              const status = statuses[idx]
-              const isSegRunning = status === 'Running'
-              const isSegQueued = status === 'Queued'
-              return (
-                <motion.span
-                  key={key}
-                  layout
-                  initial={false}
-                  animate={{
-                    scaleY: isSegRunning ? 1.15 : 1,
-                    opacity: status === 'Ready' ? 0.65 : 1,
-                  }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  title={`${getPublisherName(key)} · ${status}`}
-                  className={`relative h-2.5 flex-1 overflow-hidden rounded-xs ${
-                    isSegRunning ? 'progress-flow-running' : ''
-                  }`}
-                  style={
-                    isSegRunning
-                      ? undefined
-                      : { backgroundColor: SEGMENT_COLORS[status] }
-                  }
-                >
-                  {isSegQueued && (
-                    <span className="progress-flow-queued absolute inset-0 block h-full w-full" />
-                  )}
-                </motion.span>
-              )
-            })
-          ) : (
-            <span
-              className="h-2.5 flex-1 rounded-xs"
-              style={{ backgroundColor: 'var(--border)' }}
-            />
-          )}
-        </div>
+        {group.length > 0 && (
+          <DragonProgress
+            publishers={group}
+            statuses={statuses}
+            complete={completeCount}
+            running={busy}
+          />
+        )}
 
         <div
           className="font-mono-tabular flex flex-wrap items-center justify-between gap-2 text-xs"
