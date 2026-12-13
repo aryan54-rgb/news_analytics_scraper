@@ -60,10 +60,23 @@ export default function BambooSanctuaryCanvas({ theme, isRunning }: BambooSanctu
     let visible = true
     const pointer = { x: -999, y: -999, active: false, energy: 0 }
 
+    function resize() {
+      if (!canvas) return
+      const rect = canvas.getBoundingClientRect()
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      width = rect.width
+      height = rect.height
+      canvas.width = Math.max(1, Math.floor(width * dpr))
+      canvas.height = Math.max(1, Math.floor(height * dpr))
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+
+    resize()
+
     const petalCount = isMobile ? 12 : 24
     const petals: Petal[] = Array.from({ length: petalCount }, () => ({
-      x: Math.random() * 1200,
-      y: Math.random() * 340,
+      x: Math.random() * (width || 1600),
+      y: Math.random() * (height || 340),
       vx: -0.35 - Math.random() * 0.45,
       vy: 0.22 + Math.random() * 0.32,
       size: 4 + Math.random() * 4.5,
@@ -80,19 +93,6 @@ export default function BambooSanctuaryCanvas({ theme, isRunning }: BambooSanctu
       speed: 0.015 + Math.random() * 0.02,
       radius: 1.5 + Math.random() * 2,
     }))
-
-    function resize() {
-      if (!canvas) return
-      const rect = canvas.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      width = rect.width
-      height = rect.height
-      canvas.width = Math.max(1, Math.floor(width * dpr))
-      canvas.height = Math.max(1, Math.floor(height * dpr))
-      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
-    }
-
-    resize()
 
     const handleMove = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect()
