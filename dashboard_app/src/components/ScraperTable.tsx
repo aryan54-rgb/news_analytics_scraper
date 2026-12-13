@@ -196,7 +196,7 @@ export function ScraperTable({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search publishers…"
               aria-label="Search scrapers"
-              className="w-full bg-transparent text-sm outline-none sm:w-44"
+              className="w-full bg-transparent text-sm outline-none sm:w-48 lg:w-64"
               style={{ color: 'var(--text)' }}
             />
           </label>
@@ -248,7 +248,7 @@ export function ScraperTable({
               </th>
               <th className="py-3 px-3 font-semibold">Publisher</th>
               <th className="py-3 px-3 font-semibold">Status</th>
-              <th className="w-56 py-3 px-3 font-semibold">Progress</th>
+              <th className="w-56 py-3 px-3 font-semibold lg:w-72">Progress</th>
               <th className="py-3 px-3 font-semibold">Elapsed</th>
               <th className="py-3 px-3 font-semibold">
                 {busy ? 'Est. remaining' : 'Est. duration'}

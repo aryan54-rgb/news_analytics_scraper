@@ -56,7 +56,7 @@ export function PipelineTelemetry({
   return (
     <section
       aria-label="Pipeline telemetry"
-      className="grid grid-cols-1 border-y lg:grid-cols-12"
+      className="grid grid-cols-1 border lg:grid-cols-12"
       style={{
         borderColor: 'var(--border)',
         backgroundColor: 'var(--surface)',

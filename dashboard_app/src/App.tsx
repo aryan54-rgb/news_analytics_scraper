@@ -184,7 +184,7 @@ export default function App() {
                 : 'oklch(0.975 0.011 92 / 0.88)',
           }}
         >
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-6">
               <div className="flex items-center gap-2.5">
                 <HankoCrest
@@ -271,7 +271,7 @@ export default function App() {
         </header>
 
         {/* Main 12-col Swiss Workspace */}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 sm:px-6 sm:py-9">
+        <main className="w-full flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
           {errorMsg && (
             <div
               role="alert"
