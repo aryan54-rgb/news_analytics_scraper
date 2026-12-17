@@ -56,11 +56,14 @@ SOURCES = [
     (STATE / "lokmattimes_state.sqlite", "articles"),
     (STATE / "tv9marathi_state.sqlite", "articles"),
     (STATE / "punekarnews_state.sqlite", "articles"),
-    (STATE / "gnews_state.sqlite", "articles"),
     (STATE / "toi_state.sqlite", "articles"),
     (STATE / "lokmat_state.sqlite", "articles"),
     (STATE / "multi_state.sqlite", "articles"),
     (STATE / "kumbh_wp.sqlite", "articles"),
+    # Last on purpose: first file wins on a duplicate URL, and these two hold
+    # generic extractions that must lose to any dedicated scraper's copy.
+    (STATE / "gnews_state.sqlite", "articles"),
+    (STATE / "web_state.sqlite", "articles"),
 ]
 
 # Event and veto vocabulary come from kumbh_terms so this file cannot drift from
@@ -71,7 +74,7 @@ from kumbh_terms import hits
 
 FIELDS = ["source", "headline_en", "headline", "url", "published", "published_iso", "author",
           "subheadline_en", "subheadline", "story_id", "content_id", "body", "body_chars",
-          "matched_keywords", "is_kumbh_related", "names_event", "event_terms"]
+          "matched_keywords", "is_kumbh_related", "names_event", "event_terms", "content_type"]
 
 
 # UTF-8 bytes decoded as latin-1. Three signatures, by leading byte:
@@ -164,6 +167,7 @@ def main():
         n = dupe = 0
         for (payload,) in con.execute(f"SELECT payload FROM {table}"):
             rec = json.loads(payload)
+            rec.setdefault("content_type", "news")
             url = rec.get("url", "")
             if not url or url in seen:
                 dupe += 1

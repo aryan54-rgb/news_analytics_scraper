@@ -50,7 +50,7 @@ csv.field_size_limit(10 ** 9)
 READING_ORDER = [
     "source", "published_iso", "relevance", "headline_en", "headline",
     "subheadline_en", "subheadline",
-    "author", "url", "matched_keywords", "names_event", "event_terms",
+    "author", "url", "matched_keywords", "names_event", "event_terms", "content_type",
     "is_kumbh_related", "body_chars", "story_id", "content_id", "dup_group",
     "published", "translation_status", "quality_flags", "translation_model",
     "translated_at", "headline_translation_status", "body_en_has_devanagari",
