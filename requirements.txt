@@ -28,7 +28,8 @@ pytest
 # torch
 # sentencepiece
 
-# Optional. toi_kumbh_scraper_v2.py imports it inside try/except and falls back
-# to its own selectors, so the scraper runs without it -- body extraction is
-# just better with it.
-# trafilatura
+# web_collector.py and gnews_slicer.py use it to read pages from hosts we have no
+# selectors for. Both import it inside try/except and fall back to the largest
+# content block, so they run without it -- but extraction is much weaker.
+# toi_kumbh_scraper_v2.py uses it the same way.
+trafilatura
