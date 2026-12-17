@@ -79,6 +79,7 @@ from paths import RAW, STATE  # noqa: E402
 from scrapers.translator import translate_text  # noqa: E402
 
 DB = STATE / "multi_state.sqlite"
+CONTENT_TYPE = "news"   # set from --content-type; blogs run through this crawler too
 
 S = requests.Session()
 S.headers.update(H)
@@ -232,7 +233,7 @@ def store(con, base_name, posts, stats):
                "story_id": sid, "content_id": sid,
                "source": base_name, "body": body, "body_chars": len(body),
                "matched_keywords": "|".join(sorted(set(kw))[:12]),
-               "is_kumbh_related": tier}
+               "is_kumbh_related": tier, "content_type": CONTENT_TYPE}
         con.execute("INSERT OR REPLACE INTO articles VALUES (?,?)",
                     (url, json.dumps(rec, ensure_ascii=False)))
         con.execute("INSERT OR REPLACE INTO seen VALUES (?,?)", (url, "ok"))
@@ -281,7 +282,7 @@ def run_query(con, name, base, label, qparams, start, end, stats):
 
 FIELDS = ["headline", "url", "published", "published_iso", "author", "subheadline",
           "story_id", "content_id", "source", "body", "body_chars",
-          "matched_keywords", "is_kumbh_related"]
+          "matched_keywords", "is_kumbh_related", "content_type"]
 
 
 def dump(con, path):
@@ -312,7 +313,10 @@ def main():
                     help="tags/categories only, no free-text queries. Required for "
                          "hosts that ignore ?search= and would otherwise return "
                          "their entire archive for every term (navarashtra).")
+    ap.add_argument("--content-type", default="news", choices=["news", "blog", "magazine", "web", "official"])
     a = ap.parse_args()
+    global CONTENT_TYPE
+    CONTENT_TYPE = a.content_type
 
     base = a.base.rstrip("/")
     name = a.name or re.sub(r"^www\.|\..*$", "", base.split("//")[-1])
