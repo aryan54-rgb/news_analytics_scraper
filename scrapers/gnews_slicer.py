@@ -60,6 +60,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from kumbh_terms import classify, hits  # noqa: E402
 from paths import RAW, STATE  # noqa: E402
+from scrapers.web_collector import content_type_for, extract_article, get as fetch_page, robots_ok  # noqa: E402
 
 DB_PATH = STATE / "gnews_state.sqlite"
 OUT_CSV = RAW / "kumbh_gnews.csv"
@@ -89,8 +90,68 @@ QUERIES = [
     "Godavari Kumbh",
 ]
 
+# Marathi edition: outlets we have no scraper for write about this in Marathi
+# first, and the English edition never surfaces them.
+MARATHI_QUERIES = [
+    "नाशिक कुंभमेळा",
+    "सिंहस्थ नाशिक",
+    "साधुग्राम",
+    "त्र्यंबकेश्वर कुंभ",
+    "गोदावरी प्रदूषण नाशिक",
+]
+
+# Publishers that 403 direct scraping or that our scrapers only cover shallowly.
+SITE_QUERIES = [f"Nashik Kumbh site:{s}" for s in (
+    "lokmat.com", "divyamarathi.bhaskar.com", "zeenews.india.com/marathi",
+    "freepressjournal.in", "mid-day.com", "pib.gov.in")]
+
+EDITIONS = {"en": "hl=en-IN&gl=IN&ceid=IN:en", "mr": "hl=mr&gl=IN&ceid=IN:mr"}
+
 SESSION = requests.Session()
 SESSION.headers.update(HEADERS)
+
+
+def decode_gnews_url(link):
+    """Resolve a news.google.com/rss/articles/... link to the publisher URL.
+
+    Google no longer redirects these links: the article id is opaque, and the
+    real URL comes from a batchexecute call that needs the signature and
+    timestamp embedded in the interstitial page. Returns "" on any failure, so
+    the caller keeps the snippet instead of losing the row.
+    """
+    try:
+        gid = link.split("/articles/")[1].split("?")[0]
+        page = SESSION.get(f"https://news.google.com/rss/articles/{gid}", timeout=TIMEOUT)
+        sg = re.search(r'data-n-a-sg="([^"]+)"', page.text)
+        ts = re.search(r'data-n-a-ts="([^"]+)"', page.text)
+        if not (sg and ts):
+            return ""
+        inner = ["garturlreq", [["X", "X", ["X", "X"], None, None, 1, 1, "US:en", None, 1, None,
+                                 None, None, None, None, 0, 1], "X", "X", 1, [1, 1, 1], 1, 1,
+                                None, 0, 0, None, 0], gid, int(ts.group(1)), sg.group(1)]
+        body = "f.req=" + urllib.parse.quote(json.dumps([[["Fbv4je", json.dumps(inner), None, "generic"]]]))
+        r = SESSION.post("https://news.google.com/_/DotsSplashUi/data/batchexecute", data=body,
+                         headers={"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
+                         timeout=TIMEOUT)
+        m = re.search(r'garturlres\\",\\"(.*?)\\"', r.text)
+        return m.group(1) if m else ""
+    except Exception:
+        return ""
+
+
+def fetch_full_article(link):
+    """(real_url, article dict) for a Google News link, or ("", None)."""
+    real = decode_gnews_url(link)
+    if not real or not robots_ok(real):
+        return "", None
+    r = fetch_page(real)
+    time.sleep(random.uniform(*DELAY))
+    if r is None:
+        return real, None
+    try:
+        return real, extract_article(r.text, real)
+    except Exception:
+        return real, None
 
 
 def init_db(db_path=DB_PATH):
@@ -129,10 +190,10 @@ def save_article(conn, url, payload_dict):
         conn.execute("INSERT OR REPLACE INTO articles (url, payload) VALUES (?, ?)", (url, payload_str))
 
 
-def fetch_rss(query, start_str, end_str):
+def fetch_rss(query, start_str, end_str, edition="en"):
     q_str = f"{query} after:{start_str} before:{end_str}"
     encoded = urllib.parse.quote(q_str)
-    rss_url = f"https://news.google.com/rss/search?q={encoded}&hl=en-IN&gl=IN&ceid=IN:en"
+    rss_url = f"https://news.google.com/rss/search?q={encoded}&{EDITIONS[edition]}"
 
     time.sleep(random.uniform(*DELAY))
     try:
@@ -165,8 +226,10 @@ def fetch_rss(query, start_str, end_str):
 
 
 def run_slicer(conn, queries=None, start_date="2022-01-01", end_date=None, limit=None):
-    if not queries:
-        queries = QUERIES
+    # A named --query runs alone; the default sweep adds Marathi and site: queries.
+    jobs = [(q, "en") for q in queries] if queries else (
+        [(q, "en") for q in QUERIES + SITE_QUERIES] + [(q, "mr") for q in MARATHI_QUERIES])
+    queries = jobs
     if not end_date:
         end_date = datetime.now().strftime("%Y-%m-%d")
 
@@ -182,7 +245,7 @@ def run_slicer(conn, queries=None, start_date="2022-01-01", end_date=None, limit
 
     total_collected = 0
 
-    for q_idx, q in enumerate(queries, 1):
+    for q_idx, (q, edition) in enumerate(queries, 1):
         print(f"PROGRESS {q_idx - 1}/{len(queries)} queries", flush=True)
         print(f"\n[{q_idx}/{len(queries)}] Query: \"{q}\"")
         curr_start = start_dt
@@ -194,7 +257,7 @@ def run_slicer(conn, queries=None, start_date="2022-01-01", end_date=None, limit
             e_str = curr_end.strftime("%Y-%m-%d")
             curr_start = curr_end
 
-            items = fetch_rss(q, s_str, e_str)
+            items = fetch_rss(q, s_str, e_str, edition)
             if items:
                 print(f"  [{s_str} to {e_str}] Found {len(items)} items")
 
@@ -223,11 +286,29 @@ def run_slicer(conn, queries=None, start_date="2022-01-01", end_date=None, limit
                         except Exception:
                             published_iso = it["pubDate"]
 
-                    story_id = hashlib.md5(link.encode()).hexdigest()[:12]
+                    # Upgrade the snippet to the real article where we can. The
+                    # row keeps the snippet if decoding or fetching fails.
+                    real_url, full = fetch_full_article(link)
+                    url, body_text = link, ""
+                    if full and len(full["body"]) >= 250:
+                        url, body_text = real_url, full["body"]
+                        keep2, tier, matched = classify(f"{clean_title} {body_text[:4000]} {real_url}",
+                                                        headline=clean_title)
+                        if not keep2:   # the snippet matched but the article does not
+                            mark_seen(conn, link)
+                            continue
+                    elif real_url:
+                        url = real_url
+                    if url != link and conn.execute("SELECT 1 FROM articles WHERE url=?", (url,)).fetchone():
+                        mark_seen(conn, link)
+                        continue
+
+                    story_id = hashlib.md5(url.encode()).hexdigest()[:12]
 
                     article = {
                         "headline": clean_title,
-                        "url": link,
+                        "url": url,
+                        "content_type": _gnews_content_type(url),
                         "published": published_ts,
                         "published_iso": published_iso,
                         "author": it.get("publisher", ""),
@@ -235,13 +316,14 @@ def run_slicer(conn, queries=None, start_date="2022-01-01", end_date=None, limit
                         "story_id": story_id,
                         "content_id": story_id,
                         "source": f"gnews_{it.get('publisher','generic').lower().replace(' ','_')[:12]}",
-                        "body": desc if len(desc) > 100 else f"{clean_title}. Published by {it.get('publisher','Google News')}.",
-                        "body_chars": len(desc),
+                        "body": body_text or (desc if len(desc) > 100 else f"{clean_title}. Published by {it.get('publisher','Google News')}."),
+                        "body_chars": len(body_text) or len(desc),
                         "matched_keywords": "|".join(matched),
                         "is_kumbh_related": tier,
                     }
 
-                    save_article(conn, link, article)
+                    save_article(conn, url, article)
+                    mark_seen(conn, link)
                     total_collected += 1
                     print(f"    + [Tier {tier}] {clean_title[:65]}...")
 
@@ -256,6 +338,48 @@ def run_slicer(conn, queries=None, start_date="2022-01-01", end_date=None, limit
     return total_collected
 
 
+def _gnews_content_type(url):
+    """Google News carries mostly newspapers, so the web_collector default of
+    "web" would mislabel them; only the specific kinds are kept."""
+    ct = content_type_for(url)
+    return "news" if ct == "web" else ct
+
+
+def backfill_bodies(conn, limit=None):
+    """Re-fetch rows stored as a Google link plus snippet (body under 250 chars).
+
+    The real URL replaces the Google one as the row key; the old link stays in
+    `seen` so the sweep never re-adds it.
+    """
+    rows = conn.execute("SELECT url, payload FROM articles WHERE url LIKE 'https://news.google.com/%'").fetchall()
+    done = 0
+    for old_url, payload in rows:
+        rec = json.loads(payload)
+        if rec.get("body_chars", 0) >= 250:
+            continue
+        real_url, full = fetch_full_article(old_url)
+        if not full or len(full["body"]) < 250:
+            continue
+        if conn.execute("SELECT 1 FROM articles WHERE url=?", (real_url,)).fetchone():
+            with conn:
+                conn.execute("DELETE FROM articles WHERE url=?", (old_url,))
+            continue
+        rec.update(url=real_url, body=full["body"], body_chars=len(full["body"]),
+                   content_type=_gnews_content_type(real_url),
+                   story_id=hashlib.md5(real_url.encode()).hexdigest()[:12])
+        rec["content_id"] = rec["story_id"]
+        with conn:
+            conn.execute("DELETE FROM articles WHERE url=?", (old_url,))
+            conn.execute("INSERT OR IGNORE INTO seen (url) VALUES (?)", (real_url,))
+            conn.execute("INSERT OR REPLACE INTO articles (url, payload) VALUES (?, ?)",
+                         (real_url, json.dumps(rec, ensure_ascii=False)))
+        done += 1
+        print(f"  upgraded {real_url[:90]}", flush=True)
+        if limit and done >= limit:
+            break
+    return done
+
+
 def export_csv(conn, out_csv_path=OUT_CSV):
     cur = conn.cursor()
     cur.execute("SELECT payload FROM articles;")
@@ -268,7 +392,7 @@ def export_csv(conn, out_csv_path=OUT_CSV):
     fields = [
         "source", "headline", "url", "published", "published_iso", "author",
         "subheadline", "story_id", "content_id", "body", "body_chars",
-        "matched_keywords", "is_kumbh_related"
+        "matched_keywords", "is_kumbh_related", "content_type"
     ]
 
     out_csv_path.parent.mkdir(parents=True, exist_ok=True)
@@ -288,6 +412,8 @@ def main():
     parser.add_argument("--end", default=None, help="End date YYYY-MM-DD")
     parser.add_argument("--limit", type=int, default=None, help="Stop after N articles")
     parser.add_argument("--export-only", action="store_true")
+    parser.add_argument("--backfill-bodies", action="store_true",
+                        help="replace stored Google-link snippet rows with the real article")
 
     args = parser.parse_args()
     conn = init_db()
@@ -296,7 +422,12 @@ def main():
         export_csv(conn)
         return
 
-    queries = [args.query] if args.query else QUERIES
+    if args.backfill_bodies:
+        print(f"Upgraded {backfill_bodies(conn, args.limit)} rows")
+        export_csv(conn)
+        return
+
+    queries = [args.query] if args.query else None
     collected = run_slicer(conn, queries=queries, start_date=args.start, end_date=args.end, limit=args.limit)
     print(f"\nGoogle News sweep finished! Collected {collected} new articles.")
 
