@@ -49,6 +49,7 @@ PARALLEL = {
     "indianexpress": ["scrapers/indianexpress_kumbh_scraper.py", "--mode", "both", *WINDOW],
     "lokmat": ["scrapers/lokmat_kumbh_scraper.py", "--mode", "topics", "--mode", "sections", "--mode", "rss", *WINDOW],
     "gnews": ["scrapers/gnews_slicer.py", "--all", *WINDOW],
+    "web": ["scrapers/web_collector.py", "--mode", "wpcom", "--mode", "medium", "--mode", "gdelt", *WINDOW],
     "deshdoot": ["scrapers/wp_deep.py", "https://www.deshdoot.com", "--name", "deshdoot", *WINDOW,
                  "--db", "data/state/multi_state.sqlite", "--out", "data/raw/multi_news.csv"],
     "punekarnews": ["scrapers/wp_deep.py", "https://www.punekarnews.in", "--name", "punekarnews", *WINDOW,
@@ -96,7 +97,7 @@ def wordpress():
 
 
 ENGLISH = ("timesofindia", "indianexpress", "hindustantimes", "news18", "lokmattimes",
-           "punekarnews", "gnews")
+           "punekarnews", "gnews", "web")
 
 
 def main():
