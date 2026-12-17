@@ -20,6 +20,7 @@ export const PUBLISHER_META: Record<
   indianexpress: { name: 'Indian Express', language: 'English', region: 'National' },
   lokmat: { name: 'Lokmat', language: 'Marathi', region: 'Maharashtra' },
   gnews: { name: 'Google News', language: 'Mixed', region: 'Aggregator' },
+  web: { name: 'Web & Blogs', language: 'Mixed', region: 'Open web' },
   deshdoot: { name: 'Deshdoot', language: 'Marathi', region: 'Nashik Local' },
   punekarnews: { name: 'Punekar News', language: 'English', region: 'Pune & Nashik' },
   loksatta: { name: 'Loksatta', language: 'Marathi', region: 'Maharashtra' },
