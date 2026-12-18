@@ -88,6 +88,10 @@ QUERIES = [
     "Kumbh sanitation ghats river works",
     "Kumbh technology app platform",
     "Godavari Kumbh",
+    # Team-submitted topic queries (sources sheet #10, #11, #14).
+    "Kumbh environment river pollution Nashik",
+    "Kumbh crowd safety police Nashik",
+    "Nashik Kumbh roads power infrastructure",
 ]
 
 # Marathi edition: outlets we have no scraper for write about this in Marathi
@@ -103,7 +107,15 @@ MARATHI_QUERIES = [
 # Publishers that 403 direct scraping or that our scrapers only cover shallowly.
 SITE_QUERIES = [f"Nashik Kumbh site:{s}" for s in (
     "lokmat.com", "divyamarathi.bhaskar.com", "zeenews.india.com/marathi",
-    "freepressjournal.in", "mid-day.com", "pib.gov.in")]
+    "freepressjournal.in", "mid-day.com", "pib.gov.in",
+    # Team-submitted outlets with no direct scraper; gnews is the only route in.
+    "apnews.com", "newsonair.gov.in", "khaleejtimes.com", "gulfnews.com",
+    "aajtak.in", "reuters.com", "ndtv.com", "bbc.com", "thewire.in",
+    "deccanherald.com", "deccanchronicle.com", "thehindu.com", "ddnews.gov.in",
+    "oneindia.com", "travel.economictimes.indiatimes.com", "thebetterindia.com",
+    # DTE's /rss/pollution and /rss/water 404 and its /feed is an empty shell
+    # (checked 2026-12-18), so the sheet's two DTE feeds can only come in here.
+    "downtoearth.org.in")]
 
 EDITIONS = {"en": "hl=en-IN&gl=IN&ceid=IN:en", "mr": "hl=mr&gl=IN&ceid=IN:mr"}
 

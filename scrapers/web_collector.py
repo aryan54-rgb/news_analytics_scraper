@@ -307,6 +307,33 @@ def discover_medium(start, end):
                        "published_iso": it.findtext("pubDate") or ""}
 
 
+# Team-sheet feeds verified live 2026-12-18. PIB's feed is Hindi, undated and a
+# rolling 20 items; store() drops anything without a Nashik anchor, so most of
+# it is rejected by design. content_type comes from the host, not from here.
+RSS_FEEDS = [
+    "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+    "https://feeds.bbci.co.uk/news/world/asia/india/rss.xml",
+]
+
+
+def discover_rss(start, end):
+    for feed in RSS_FEEDS:
+        r = get(feed)
+        nap()
+        if r is None or r.status_code != 200:
+            continue
+        try:
+            # PIB serves a UTF-8 BOM, which ElementTree rejects.
+            root = ET.fromstring(r.content.lstrip(b"\xef\xbb\xbf"))
+        except ET.ParseError:
+            continue
+        for it in root.findall("./channel/item"):
+            link = (it.findtext("link") or "").split("?")[0]
+            if link:
+                yield {"url": link, "title": it.findtext("title") or "",
+                       "published_iso": it.findtext("pubDate") or ""}
+
+
 def discover_blogger(bases):
     for base in bases:
         for term in SEARCH_TERMS:
@@ -349,7 +376,7 @@ def report_domains(db_paths):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", action="append", choices=["gdelt", "wpcom", "medium", "blogger"])
+    ap.add_argument("--mode", action="append", choices=["gdelt", "wpcom", "medium", "rss", "blogger"])
     ap.add_argument("--blogger", action="append", default=[], help="blog base URL (repeatable)")
     ap.add_argument("--start", default="2022-01-01")
     ap.add_argument("--end", default=date.today().isoformat())
@@ -365,7 +392,8 @@ def main():
     start, end = date.fromisoformat(a.start), date.fromisoformat(a.end)
     modes = a.mode or ["gdelt", "wpcom", "medium"] + (["blogger"] if a.blogger else [])
     adapters = {"gdelt": lambda: discover_gdelt(start, end), "wpcom": lambda: discover_wpcom(start, end),
-                "medium": lambda: discover_medium(start, end), "blogger": lambda: discover_blogger(a.blogger)}
+                "medium": lambda: discover_medium(start, end), "rss": lambda: discover_rss(start, end),
+                "blogger": lambda: discover_blogger(a.blogger)}
     con = init_db(a.db)
     stats = Counter(kept=0, rejected=0, dupe=0, skipped=0, robots=0, error=0)
     try:

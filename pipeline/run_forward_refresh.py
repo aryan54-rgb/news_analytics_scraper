@@ -49,11 +49,17 @@ PARALLEL = {
     "indianexpress": ["scrapers/indianexpress_kumbh_scraper.py", "--mode", "both", *WINDOW],
     "lokmat": ["scrapers/lokmat_kumbh_scraper.py", "--mode", "topics", "--mode", "sections", "--mode", "rss", *WINDOW],
     "gnews": ["scrapers/gnews_slicer.py", "--all", *WINDOW],
-    "web": ["scrapers/web_collector.py", "--mode", "wpcom", "--mode", "medium", "--mode", "gdelt", *WINDOW],
+    "web": ["scrapers/web_collector.py", "--mode", "wpcom", "--mode", "medium", "--mode", "rss", "--mode", "gdelt", *WINDOW],
     "deshdoot": ["scrapers/wp_deep.py", "https://www.deshdoot.com", "--name", "deshdoot", *WINDOW,
                  "--db", "data/state/multi_state.sqlite", "--out", "data/raw/multi_news.csv"],
     "punekarnews": ["scrapers/wp_deep.py", "https://www.punekarnews.in", "--name", "punekarnews", *WINDOW,
                     "--db", "data/state/punekarnews_state.sqlite", "--out", "data/raw/kumbh_punekarnews_raw.csv"],
+    # Open WP REST APIs found 2026-12-18 probing potential_publishers.md candidates.
+    **{name: ["scrapers/wp_deep.py", base, "--name", name, *WINDOW,
+              "--db", f"data/state/{name}_state.sqlite", "--out", f"data/raw/kumbh_{name}_raw.csv"]
+       for name, base in (("punemirror", "https://www.punemirror.com"),
+                          ("urbanacres", "https://urbanacres.in"),
+                          ("epunyanagari", "https://epunyanagari.com"))},
 }
 
 # These share kumbh_wp.sqlite and its CSV export, so they run one after another.
@@ -97,7 +103,7 @@ def wordpress():
 
 
 ENGLISH = ("timesofindia", "indianexpress", "hindustantimes", "news18", "lokmattimes",
-           "punekarnews", "gnews", "web")
+           "punekarnews", "punemirror", "urbanacres", "gnews", "web")
 
 
 def main():
