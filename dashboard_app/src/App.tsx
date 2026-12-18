@@ -6,14 +6,24 @@ import { SanctuaryHero } from './components/SanctuaryHero'
 import { PipelineTelemetry } from './components/PipelineTelemetry'
 import { ScraperTable } from './components/ScraperTable'
 import { RunHistory } from './components/RunHistory'
+import {
+  CollectedArticlesView,
+  CollectedArticlesWindow,
+} from './components/CollectedArticlesWindow'
 import { ConfirmDialog, ConsoleDialog } from './components/Dialogs'
 import { describeJob, getPublisherName } from './lib/scrapers'
 import type { DashboardSnapshot, DescribedJob } from './types'
 
-type Tab = 'monitor' | 'history'
+type Tab = 'monitor' | 'history' | 'articles'
 type PendingAction = 'refresh' | 'offline' | 'stop' | null
 
+function isArticlesRoute(): boolean {
+  const params = new URLSearchParams(window.location.search)
+  return window.location.pathname === '/articles' || params.get('window') === 'articles'
+}
+
 export default function App() {
+  const [articlesWindow] = useState(() => isArticlesRoute())
   const [tab, setTab] = useState<Tab>('monitor')
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     return localStorage.getItem('km-theme') === 'dark' ? 'dark' : 'light'
@@ -34,6 +44,29 @@ export default function App() {
     document.documentElement.dataset.theme = theme
     localStorage.setItem('km-theme', theme)
   }, [theme])
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'km-theme' && (e.newValue === 'light' || e.newValue === 'dark')) {
+        setTheme(e.newValue)
+      }
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
+  const openArticlesWindow = useCallback(() => {
+    const win = window.open(
+      '/articles',
+      'kumbh_collected_articles',
+      'popup=yes,width=1060,height=780,resizable=yes,scrollbars=yes',
+    )
+    if (win) {
+      win.focus()
+    } else {
+      window.open('/articles', '_blank', 'noopener')
+    }
+  }, [])
 
   const loadLog = useCallback(async (key: string) => {
     try {
@@ -71,10 +104,12 @@ export default function App() {
   }, [logKey, loadLog])
 
   useEffect(() => {
+    if (articlesWindow) return
     void poll()
-  }, [poll])
+  }, [articlesWindow, poll])
 
   useEffect(() => {
+    if (articlesWindow) return
     const interval = window.setInterval(() => {
       const isRunning = snapshot?.run?.state === 'Running'
       const dialogOpen = Boolean(logKey || confirmCmd)
@@ -83,7 +118,7 @@ export default function App() {
       }
     }, 2500)
     return () => window.clearInterval(interval)
-  }, [snapshot, connected, logKey, confirmCmd, poll])
+  }, [articlesWindow, snapshot, connected, logKey, confirmCmd, poll])
 
   const runAction = useCallback(
     async (body: { action: string; selected?: string[]; stamp?: string }) => {
@@ -170,6 +205,17 @@ export default function App() {
     }
   }, [confirmCmd, selected])
 
+  if (articlesWindow) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <CollectedArticlesWindow
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+        />
+      </MotionConfig>
+    )
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col">
@@ -201,6 +247,7 @@ export default function App() {
                   [
                     { id: 'monitor', label: 'Scrapers' },
                     { id: 'history', label: 'Run History' },
+                    { id: 'articles', label: 'Article Counts' },
                   ] as const
                 ).map((item) => {
                   const active = tab === item.id
@@ -341,13 +388,15 @@ export default function App() {
                 </>
               )}
             </div>
-          ) : (
+          ) : tab === 'history' ? (
             <RunHistory
               history={snapshot?.history ?? []}
               onOpenResults={(stamp) => {
                 void runAction({ action: 'open', stamp })
               }}
             />
+          ) : (
+            <CollectedArticlesView onOpenNewWindow={openArticlesWindow} />
           )}
         </main>
 
