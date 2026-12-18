@@ -51,3 +51,34 @@ export interface DescribedJob {
   eta: string
   estimateSeconds?: number
 }
+
+export type PublisherChannel = 'primary' | 'gnews' | 'web'
+
+export interface PublisherArticleCount {
+  source: string
+  channel: PublisherChannel
+  total: number
+  added: number | null
+}
+
+export interface LatestSweepSummary {
+  state: RunStateName
+  start: number
+  end?: number
+  stamp?: string
+  added_total: number
+  jobs_reported: number
+}
+
+export interface ArticleCountsResponse {
+  total: number
+  publisher_count: number
+  primary_count: number
+  latest_sweep: LatestSweepSummary | null
+  groups: {
+    gnews: { total: number; added: number | null; publishers: number }
+    web: { total: number; added: number | null; publishers: number }
+  }
+  publishers: PublisherArticleCount[]
+  now: number
+}

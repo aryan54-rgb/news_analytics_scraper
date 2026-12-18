@@ -27,10 +27,30 @@ export const PUBLISHER_META: Record<
   saamana: { name: 'Saamana', language: 'Marathi', region: 'Maharashtra' },
   mahaenews: { name: 'Maha E News', language: 'Marathi', region: 'Maharashtra' },
   dainikprabhat: { name: 'Dainik Prabhat', language: 'Marathi', region: 'Pune & Nashik' },
+  mymahanagar: { name: 'My Mahanagar', language: 'Marathi', region: 'Maharashtra' },
+  navarashtra: { name: 'Navarashtra', language: 'Marathi', region: 'Maharashtra' },
 }
 
 export function getPublisherName(key: string): string {
-  return PUBLISHER_META[key]?.name ?? key
+  if (PUBLISHER_META[key]) return PUBLISHER_META[key].name
+  if (key.startsWith('gnews_')) {
+    return key
+      .slice(6)
+      .split(/[_-]+/)
+      .filter(Boolean)
+      .map((part) => part[0].toUpperCase() + part.slice(1))
+      .join(' ')
+  }
+  if (key.startsWith('web_')) {
+    return key.slice(4)
+  }
+  return key
+}
+
+export function getPublisherLanguage(key: string): 'Marathi' | 'English' | 'Mixed' {
+  if (PUBLISHER_META[key]) return PUBLISHER_META[key].language
+  if (key.startsWith('gnews_') || key.startsWith('web_')) return 'Mixed'
+  return 'Mixed'
 }
 
 export function getPublisherInitials(name: string): string {

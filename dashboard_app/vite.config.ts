@@ -15,6 +15,7 @@ export default defineConfig({
       '/state': 'http://127.0.0.1:8765',
       '/action': 'http://127.0.0.1:8765',
       '/log': 'http://127.0.0.1:8765',
+      '/article-counts': 'http://127.0.0.1:8765',
     },
   },
 })
