@@ -5,6 +5,7 @@ from pathlib import Path
 import json
 import os
 import re
+import sqlite3
 import statistics
 import subprocess
 import sys
@@ -24,6 +25,35 @@ LOCK = threading.Lock()
 current = None
 EVENT = re.compile(r'(START|END) (\w+) (?:exit=(-?\d+) )?([0-9T:.\-]+)')
 PROGRESS = re.compile(r'PROGRESS (\d+)/(\d+) (\w+)')
+ADDED_PATTERNS = (
+    re.compile(r'(?:Sweep complete!|Google News sweep finished!) Collected (\d+) new articles\.'),
+    re.compile(r'new this run:\s*(\d+)'),
+    re.compile(r"'kept':\s*(\d+)"),
+)
+COUNTS_LOCK = threading.Lock()
+COUNTS_CACHE = {}
+
+# Known single-publisher SQLite databases so we can count with SELECT count(*)
+# in milliseconds rather than scanning hundreds of MB of JSON payloads.
+SINGLE_SOURCE_DBS = {
+    'abpmajha_state': 'abpmajha',
+    'esakal_state': 'esakal',
+    'hindustantimes_state': 'hindustantimes',
+    'indianexpress_state': 'indianexpress',
+    'lokmat_state': 'lokmat',
+    'lokmattimes_state': 'lokmattimes',
+    'mt_archive_state': 'mt',
+    'mt_state': 'mt',
+    'news18_state': 'news18',
+    'news18marathi_state': 'news18marathi',
+    'pudhari_state': 'pudhari',
+    'punekarnews_state': 'punekarnews',
+    'saamtv_state': 'saamtv',
+    'sarkarnama_state': 'sarkarnama',
+    'timesofindia_state': 'timesofindia',
+    'toi_state': 'timesofindia',
+    'tv9marathi_state': 'tv9marathi',
+}
 
 
 def tail(path, size=32768):
@@ -108,6 +138,165 @@ def snapshot():
                         row.update(done=int(n), total=int(total), unit=unit)
     return dict(run=run, history=past, sources=estimates(past), today=date.today().isoformat(),
                 since=FORWARD_FROM, now=time.time())
+
+
+def _read_db_counts(path, stat):
+    key = (str(path), stat.st_mtime_ns, stat.st_size)
+    with COUNTS_LOCK:
+        cached = COUNTS_CACHE.get(key)
+    if cached is not None:
+        return cached
+
+    stem = path.stem
+    single_source = SINGLE_SOURCE_DBS.get(stem)
+    counts = {}
+    urls = None
+    try:
+        con = sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True, timeout=1.0)
+    except sqlite3.Error:
+        return {'counts': {}, 'urls': None, 'single_source': single_source}
+
+    try:
+        cols = {row[1] for row in con.execute('PRAGMA table_info(articles)')}
+        if not cols:
+            result = {'counts': {}, 'urls': None, 'single_source': single_source}
+        elif single_source:
+            if 'url' in cols and stem in ('timesofindia_state', 'toi_state', 'mt_state', 'mt_archive_state'):
+                urls = frozenset(row[0] for row in con.execute('SELECT url FROM articles') if row[0])
+                counts = {single_source: len(urls)}
+            else:
+                cnt = con.execute('SELECT count(*) FROM articles').fetchone()[0]
+                counts = {single_source: cnt} if cnt else {}
+            result = {'counts': counts, 'urls': urls, 'single_source': single_source}
+        else:
+            for src, cnt in con.execute("SELECT json_extract(payload, '$.source'), count(*) FROM articles GROUP BY 1"):
+                name = src or stem
+                counts[name] = counts.get(name, 0) + cnt
+            result = {'counts': counts, 'urls': None, 'single_source': None}
+    except sqlite3.Error:
+        return {'counts': {}, 'urls': None, 'single_source': single_source}
+    finally:
+        con.close()
+
+    with COUNTS_LOCK:
+        # Drop older snapshots for this same file path to keep memory bounded.
+        stale = [k for k in COUNTS_CACHE if k[0] == str(path) and k != key]
+        for k in stale:
+            COUNTS_CACHE.pop(k, None)
+        COUNTS_CACHE[key] = result
+    return result
+
+
+def _parse_added_from_log(path):
+    text = tail(path, 8192)
+    if not text:
+        return None
+    for pattern in ADDED_PATTERNS:
+        matches = pattern.findall(text)
+        if matches:
+            return int(matches[-1])
+    return None
+
+
+def _latest_sweep_added(run):
+    if not run or not run.get('folder'):
+        return None, {}
+    folder = LOGS / run['folder']
+    if not folder.is_dir():
+        return None, {}
+    by_job = {}
+    for job_key in run.get('selected') or SOURCES:
+        added = _parse_added_from_log(folder / f'{job_key}.log')
+        if added is not None:
+            by_job[job_key] = added
+    return {
+        'state': run.get('state'),
+        'start': run.get('start'),
+        'end': run.get('end'),
+        'stamp': run.get('stamp'),
+        'added_total': sum(by_job.values()),
+        'jobs_reported': len(by_job),
+    }, by_job
+
+
+def article_counts():
+    state_dir = ROOT / 'data' / 'state'
+    totals = {}
+    url_sets = {}
+    if state_dir.is_dir():
+        for path in sorted(state_dir.glob('*.sqlite')):
+            if path.name.startswith('translation') or '.before_' in path.name:
+                continue
+            try:
+                stat = path.stat()
+            except OSError:
+                continue
+            entry = _read_db_counts(path, stat)
+            if entry['urls'] is not None and entry['single_source']:
+                src = entry['single_source']
+                url_sets.setdefault(src, set()).update(entry['urls'])
+            else:
+                for src, cnt in entry['counts'].items():
+                    if cnt > 0:
+                        totals[src] = totals.get(src, 0) + cnt
+    for src, urls in url_sets.items():
+        if urls:
+            totals[src] = totals.get(src, 0) + len(urls)
+
+    with LOCK:
+        past = history()
+        sweep = current.copy() if (current and current.get('folder')) else next(
+            (r for r in past if r.get('folder')), None
+        )
+    latest_sweep, added_by_job = _latest_sweep_added(sweep)
+
+    def job_added(source):
+        if source == 'mt':
+            parts = [added_by_job[k] for k in ('mt', 'mt_archive') if k in added_by_job]
+            return sum(parts) if parts else None
+        return added_by_job.get(source)
+
+    publishers = []
+    gnews_total = 0
+    gnews_pubs = 0
+    web_total = 0
+    web_pubs = 0
+    primary_count = 0
+
+    for source, count in sorted(totals.items(), key=lambda item: (-item[1], item[0])):
+        if source.startswith('gnews_'):
+            channel = 'gnews'
+            gnews_total += count
+            gnews_pubs += 1
+            added = None
+        elif source.startswith('web_'):
+            channel = 'web'
+            web_total += count
+            web_pubs += 1
+            added = None
+        else:
+            channel = 'primary'
+            primary_count += 1
+            added = job_added(source)
+        publishers.append({
+            'source': source,
+            'channel': channel,
+            'total': count,
+            'added': added,
+        })
+
+    return {
+        'total': sum(totals.values()),
+        'publisher_count': len(publishers),
+        'primary_count': primary_count,
+        'latest_sweep': latest_sweep,
+        'groups': {
+            'gnews': {'total': gnews_total, 'added': added_by_job.get('gnews'), 'publishers': gnews_pubs},
+            'web': {'total': web_total, 'added': added_by_job.get('web'), 'publishers': web_pubs},
+        },
+        'publishers': publishers,
+        'now': time.time(),
+    }
 
 
 def worker(run):
@@ -205,8 +394,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(403)
         path = self.path.split('?', 1)[0]
         dist_dir = (ROOT / 'dashboard').resolve()
-        if path == '/':
+        if path in ('/', '/articles'):
             return self.reply((dist_dir / 'index.html').read_bytes(), STATIC_MIMES['.html'])
+        if path == '/article-counts':
+            return self.reply(article_counts())
         if path.startswith('/assets/'):
             target = (dist_dir / path.lstrip('/')).resolve()
             if target.is_relative_to(dist_dir) and target.is_file():
