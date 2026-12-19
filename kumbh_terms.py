@@ -228,6 +228,31 @@ def mask_ambiguous(text):
     return _AMBIGUOUS_RE.sub(" ", text or "")
 
 
+_RAIL = re.compile(r"(?i)^\s*(?:also read|read also|also check)\s*[:\-–]\s*(.*)$")
+
+
+def strip_read_rails(text):
+    """Drop English "Also read:" link lines and the headline they point at.
+
+    Pune Mirror ends articles with "Also read: <headline of another story>".
+    When that other story is about the Kumbh, an article on crude oil or a
+    Thai-visa deportation scored core off a link it merely carried.
+    """
+    out, lines, i = [], text.split("\n"), 0
+    while i < len(lines):
+        m = _RAIL.match(lines[i])
+        if not m:
+            out.append(lines[i])
+            i += 1
+            continue
+        i += 1
+        if not m.group(1).strip():  # the teaser sits on the next non-empty line
+            while i < len(lines) and not lines[i].strip():
+                i += 1
+            i += 1
+    return "\n".join(out)
+
+
 def hits(text, terms):
     """Substring matches, case-folded. Marathi terms are stems on purpose:
     "कुंभमेळ" catches कुंभमेळा, कुंभमेळ्यात, कुंभमेळ्याच्या. Whole-word matching

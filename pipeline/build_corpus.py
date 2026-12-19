@@ -73,7 +73,7 @@ SOURCES = [
 # the scrapers. It previously kept its own EVENT_TERMS list containing bare
 # आखाडा, which mislabelled the Loksatta food column as event coverage.
 from kumbh_terms import EVENT_KW as EVENT_TERMS
-from kumbh_terms import hits
+from kumbh_terms import hits, strip_read_rails
 
 FIELDS = ["source", "headline_en", "headline", "url", "published", "published_iso", "author",
           "subheadline_en", "subheadline", "story_id", "content_id", "body", "body_chars",
@@ -139,7 +139,7 @@ def strip_promo(text):
     tails = [t.start() for t in TEASER_TAIL.finditer(text) if t.start() > 0.6 * len(text)]
     if tails:
         text = text[:tails[0]]
-    return ALSO_READ_TAIL.sub("", text.rstrip()).rstrip()
+    return strip_read_rails(ALSO_READ_TAIL.sub("", text.rstrip()).rstrip()).rstrip()
 
 
 def write_csv(path, rows):

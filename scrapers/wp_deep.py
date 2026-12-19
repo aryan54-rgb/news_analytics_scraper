@@ -74,7 +74,7 @@ SEARCH_TERMS = ["कुंभ", "सिंहस्थ", "साधुग्र�
 # the parent has to go on sys.path explicitly.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from kumbh_terms import CORE_KW, GEO_KW, IMPACT_KW, classify, hits  # noqa: E402,F401
+from kumbh_terms import CORE_KW, GEO_KW, IMPACT_KW, classify, hits, strip_read_rails  # noqa: E402,F401
 from paths import RAW, STATE  # noqa: E402
 from scrapers.translator import translate_text  # noqa: E402
 
@@ -216,7 +216,7 @@ def store(con, base_name, posts, stats):
             stats["dupe"] += 1
             continue
         title = strip_html((p.get("title") or {}).get("rendered", ""))
-        body = strip_html((p.get("content") or {}).get("rendered", ""))
+        body = strip_read_rails(strip_html((p.get("content") or {}).get("rendered", "")))
         exc = strip_html((p.get("excerpt") or {}).get("rendered", ""))
         ok, tier, kw = classify(f"{title} {exc} {body[:4000]} {url}", headline=title)
         if not ok or len(body) < MIN_BODY:

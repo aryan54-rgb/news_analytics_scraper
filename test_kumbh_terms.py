@@ -299,3 +299,22 @@ def test_parvani_idiom_alone_is_not_the_event(headline):
 def test_bathing_day_story_still_core_without_parvani():
     text = "नाशिक : सिंहस्थातील पहिली पर्वणी रामकुंडावर, शाहीस्नानासाठी साधूंची गर्दी"
     assert relevance(text, text) == "core"
+
+
+# --------------------------------------------------------------------------- #
+# 2026-12-19: Pune Mirror ends stories with "Also read: <other headline>".
+# --------------------------------------------------------------------------- #
+
+def test_strip_read_rails_removes_link_and_its_teaser():
+    from kumbh_terms import strip_read_rails
+    body = "Oil rose on Hormuz fears.\nAlso read:\nNashik Kumbh Mela 2027: 4,500 MSRTC Buses Planned\n"
+    assert "Kumbh" not in strip_read_rails(body)
+    assert strip_read_rails("Also read: Same-line teaser\nStory goes on.") == "Story goes on."
+
+
+def test_story_that_only_carries_a_kumbh_rail_is_junk():
+    head = "Crude Oil Prices Surge as Brent Nears $88"
+    body = ("Oil rose in Pune and Nashik on Hormuz fears.\nAlso read:\n"
+            "Nashik Kumbh Mela 2027: 4,500 MSRTC Buses Planned\n")
+    from kumbh_terms import strip_read_rails
+    assert relevance(f"{head} {strip_read_rails(body)}", head) in ("junk", "weak")
