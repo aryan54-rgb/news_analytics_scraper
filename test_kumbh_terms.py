@@ -281,3 +281,21 @@ def test_veto_never_destroys_genuine_coverage():
         f"{len(lost)} of {len(baseline)} event-naming rows lost:\n"
         + "\n".join(f"  tier={t} {h}" for t, h in lost[:15])
     )
+
+
+# --------------------------------------------------------------------------- #
+# 2026-12-19: पर्वणी is "a treat" in everyday Marathi; it scored 2,780 rows core.
+# --------------------------------------------------------------------------- #
+
+@pytest.mark.parametrize("headline", [
+    "चित्रपटप्रेमींसाठी पर्वणी ठरणारा आंतरराष्ट्रीय चित्रपट महोत्सव पुण्यात",
+    "नाशिकला आज पर्वणी! मोदींचा रोड शो",
+])
+def test_parvani_idiom_alone_is_not_the_event(headline):
+    assert relevance(headline, headline) in ("junk", "weak")
+    assert classify(headline, headline)[1] != 1
+
+
+def test_bathing_day_story_still_core_without_parvani():
+    text = "नाशिक : सिंहस्थातील पहिली पर्वणी रामकुंडावर, शाहीस्नानासाठी साधूंची गर्दी"
+    assert relevance(text, text) == "core"

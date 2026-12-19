@@ -61,13 +61,20 @@ CORE_KW = [
     "kumbh", "kumbha", "simhastha", "sinhastha", "singhastha",
     "shahi snan", "royal bath", "amrit snan", "akhara", "akhada",
     "sadhugram", "sadhu gram", "peshwai", "dhwajarohan", "sadhus",
-    "कुंभ", "सिंहस्थ", "साधुग्राम", "शाहीस्नान", "पर्वणी", "आखाडा",
+    "कुंभ", "सिंहस्थ", "साधुग्राम", "शाहीस्नान", "आखाडा",
 ]
+# "पर्वणी" is deliberately absent from CORE_KW and EVENT_KW. It does mean a
+# bathing day at the mela, but in everyday Marathi it is the idiom "a treat"
+# ("चाहत्यांसाठी पर्वणी", "नाशिकला आज पर्वणी! मोदींचा रोड शो"). On 2026-12-19 it
+# was the ONLY event hit on 2,780 corpus rows, and none of the sampled ones was
+# Kumbh coverage (Loksatta 1,639, Dainik Prabhat 485, eSakal 213). Real
+# bathing-day stories also name शाहीस्नान, सिंहस्थ or कुंभमेळ, so nothing real
+# depends on it.
 
 # Unambiguous: these never mean the zodiac sign, the expo, or the surname.
 # This list is what lets a veto be overridden -- see classify().
 EVENT_KW = [
-    "कुंभमेळ", "सिंहस्थ", "महाकुंभ", "कुंभ मेळ", "साधुग्राम", "पर्वणी",
+    "कुंभमेळ", "सिंहस्थ", "महाकुंभ", "कुंभ मेळ", "साधुग्राम",
     "शाहीस्नान", "अमृत स्नान", "आखाड्या",
     "kumbh mela", "kumbhmela", "mahakumbh", "maha kumbh",
     "simhastha", "sinhastha",
